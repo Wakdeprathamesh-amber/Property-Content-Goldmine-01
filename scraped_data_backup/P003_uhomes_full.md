@@ -84,13 +84,11 @@ Total Units: 611
 ## Amenities
 
 
+- CCTV
+
 - 24 hours security
 
 - Doorman
-
-- CCTV
-
-- Fire system
 
 - Controlled Access
 
@@ -98,11 +96,15 @@ Total Units: 611
 
 - Elevator Access Control
 
+- Fire system
+
+- Delivery Alert System
+
 - Reception
 
 - Package Room
 
-- Delivery Alert System
+- Pest Control
 
 - Dry Cleaning Service
 
@@ -110,15 +112,21 @@ Total Units: 611
 
 - Social events
 
-- Pest Control
-
-- Elevator
-
 - Laundry Room
 
 - Wi-Fi
 
+- Elevator
+
 - Free Printing
+
+- Lobby
+
+- Vending Machine
+
+- Bike Storage
+
+- Business Center
 
 - Lounge
 
@@ -132,17 +140,7 @@ Total Units: 611
 
 - Trash Room
 
-- Lobby
-
-- Vending Machine
-
-- Bike Storage
-
-- Business Center
-
 - Gym
-
-- Coffee Bar
 
 - Game Room
 
@@ -154,11 +152,13 @@ Total Units: 611
 
 - Table Football
 
-- Terrace
+- Coffee Bar
 
 - Balcony
 
 - Courtyard
+
+- Terrace
 
 - Wi-Fi
 
@@ -458,18 +458,18 @@ Total Images: 21
 ## Links
 
 
-- https://en.uhomes.com/uk/london/place/lewisham
-
-- https://en.uhomes.com/uk/london/university-of-sunderland-in-london-a
-
-- https://en.uhomes.com/uk/london/goldsmiths-university-of-london
-
 - https://en.uhomes.com/uk/london/kings-college-london-kcl
-
-- https://en.uhomes.com/uk/london
-
-- https://en.uhomes.com/uk/london/university-college-london
 
 - https://en.uhomes.com/uk/london/london-school-of-economics-and-political-science
 
+- https://en.uhomes.com/uk/london/place/lewisham
+
 - https://en.uhomes.com/uk/london/university-of-greenwich-greenwich-campus
+
+- https://en.uhomes.com/uk/london/goldsmiths-university-of-london
+
+- https://en.uhomes.com/uk/london/university-of-sunderland-in-london-a
+
+- https://en.uhomes.com/uk/london/university-college-london
+
+- https://en.uhomes.com/uk/london

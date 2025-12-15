@@ -17,7 +17,7 @@
 
 - Total Videos: 9
 
-- Total Virtual Views: 6
+- Total Virtual Views: 5
 
 
 **Videos:**
@@ -66,60 +66,60 @@
 
 ## Cancellation Policy
 
-<p>To secure your Room prior to 31st July, you must do the following within 3 days of receipt of the Tenancy Agreement (these 3 days is known as the "Decision Making Period"):</p>
-<p>1. Pay your Holding Fee (which will be deducted from your first instalment of Rent if your booking is not cancelled).</p>
-<p>2. Both the Tenant and the Guarantor must sign the Tenancy Agreement.</p>
-<p>If you have not paid the first instalment of Rent on the date of booking, this must be paid on or before 31 July, otherwise, the property reserves the right to cancel your booking.</p>
-<p>For bookings made after 31st July, to secure your Room you must do the following within the Decision-Making Period:</p>
-<p>1. Pay your first instalment of Rent.</p>
-<p>2. Both the Tenant and the Guarantor must sign the Tenancy Agreement.</p>
-<p>A Holding Fee will not be required for bookings made on or after 1st August.</p>
-<p>Failure to secure your Room within the required timescales may result in the cancellation of your booking by the property.</p>
-<p><strong>Cancelling within the Decision Making Period</strong></p>
-<p>The Holding Fee is refundable if you provide the property with notice of your intention to cancel within the Decision Making Period.</p>
-<p><strong>Cancelling after the Decision Making Period</strong></p>
-<p>If you cancel your booking after the Decision Making Period but prior to 31st July, any advance payment of Rent will be refunded to you less your Holding Fee, which will not be refunded.</p>
-<p><strong>Taking no action throughout the Decision Making Period</strong></p>
-<p>If at the end of the Decision Making Period you have taken no action, i.e. not signed and accepted your Tenancy Agreement and/or not paid your Holding Fee and/or your first instalment of Rent then your offer will be cancelled on their system and your Room will be made available for someone else to book.</p>
-<p><strong>Cancelling on or after 1 August after accepting your Tenancy Agreement and having paid your first instalment of Rent</strong></p>
-<p>Any decision made to release you from your Tenancy Agreement for any reason that does not fall within the Cancellation Criteria is made by the property, at their sole discretion on a case-by-case basis.</p>
+<p><strong>For 25-26 AY &amp; 26-27 AY:-</strong></p>
+<p>If you have paid a Holding Payment when entering in to the Reservation Agreement, a cooling-off period of <strong>three (3) days</strong> applies, starting from the date of the Reservation Agreement (the “Cooling Off Period”).</p>
+<p><br></p>
+<p>If you decide to cancel your Reservation Agreement within the Cooling Off Period, you may do so by sending an email to the site team, and your Holding Payment will be refunded in full.</p>
+<p><br></p>
+<p>If you cancel your Reservation Agreement after the Cooling Off Period, your Holding Payment will be retained.</p>
 
 
 ## Cancellation Policy
 
-<p>To request to cancel your booking outside of the Decision Making Period on or after 31st July but prior to the Tenancy Start Date as set out in the Tenancy Agreement, you must meet the following criteria:</p>
+<p><strong>For 25-26 AY &amp; 26-27 AY:-</strong></p>
 <p><strong>Your application for a visa has been declined.</strong> Please note that this does not include situations where your visa has been granted and subsequently withdrawn.</p>
+<p><br></p>
 <p>If you meet the above Cancellation Criteria and can provide the property with evidence demonstrating that you meet the above criteria, your request for cancellation will be granted. If you have already accepted your Tenancy Agreement and paid your first instalment of Rent at the date your cancellation request is granted, they will refund you the first instalment of Rent less any Holding Fee paid (or an amount equivalent to the Holding Fee if you booked your room after 31st July).</p>
-<p><strong>Please note: </strong>The relevant visa rejection documents must be provided to the property <strong>within 48 hours </strong>of receiving the same.</p>
 
 
 ## Cancellation Policy
 
+<p><strong>For 25-26 AY &amp; 26-27 AY:-</strong></p>
 <p>To request to cancel your booking outside of the Decision Making Period on or after 31st July but prior to the Tenancy Start Date as set out in the Tenancy Agreement, you must meet the following criteria:</p>
 <p><strong>You have failed to obtain your grades to study at university and as such do not have student status.</strong></p>
+<p><br></p>
 <p>If you meet the above Cancellation Criteria and can provide the property with evidence demonstrating that you meet the above criteria, your request for cancellation will be granted. If you have already accepted your Tenancy Agreement and paid your first instalment of Rent at the date your cancellation request is granted, they will refund you the first instalment of Rent less any Holding Fee paid (or an amount equivalent to the Holding Fee if you booked your room after 31st July).</p>
-<p><strong>Please note: </strong>The relevant university rejection documents must be provided to the property <strong>within 48 hours </strong>of receiving the same.</p>
 
 
 ## Cancellation Policy
 
-<p>If you need to cancel your booking outside of the Decision-Making Period on or after 31st July but prior to the Tenancy Start Date as set out in the Tenancy Agreement after accepting your Tenancy Agreement and having paid your first instalment of Rent but cannot meet the Cancellation Criteria <strong>(no visa no pay, no place no pay, cancellation during the decision making period)</strong> you will remain liable in full for the Rent for the full term of the Tenancy Agreement. This is unless a suitable replacement tenant can be found by you, acceptance of which will be at the property's sole discretion. Please note that they will not agree to a replacement tenant unless all outstanding accounts with them are settled.</p>
-<p>After the Tenancy Start Date as set out in the Tenancy Agreement, requests for room moves or for them to accept a replacement tenant to take over your tenancy will be managed based on availability and at their sole discretion. An Administration Fee of <strong>GBP 50</strong> will be payable in each instance if agreed to by them and you will be responsible for cleaning the room in accordance with the terms of the Tenancy Agreement.</p>
-<p>Requests for replacement tenants received after 1 June within the Tenancy Period will not be accepted.</p>
+<p><strong>For 25-26 AY 26-27 AY:-</strong></p>
+<p>If you wish to cancel your Tenancy Agreement but do not meet the Cancellation Criteria, you may find a suitable replacement tenant, and request our approval of the same (which shall be at our sole discretion).</p>
+<p>To request a replacement tenant, please email your property management.</p>
+<p><br></p>
+<p><strong>Please note :</strong> Property will not agree to release you from your Tenancy Agreement, or to accept a replacement tenant, unless all outstanding accounts with property management are settled in full.</p>
+<p><br></p>
+<p><strong>For a replacement tenant to be suitable they must meet the following non-exhaustive requirements:</strong></p>
+<ul>
+  <li>be a student and meet the accommodation preferences attached to your room (for example, a female-only flat);</li>
+  <li>not have any rent arrears under any other tenancy agreements with the landlord or its affiliates;</li>
+  <li>not be an existing resident or have an existing academic year room booking with the landlord or its affiliates;</li>
+  <li>sign a tenancy agreement for the entirety of the remaining term of your Tenancy Agreement and secure it with payment of any required deposit.</li>
+</ul>
+<p>After the Tenancy Start Date as set out in the Tenancy Agreement, requests for room moves or for property to accept a replacement tenant to take over your tenancy will be managed based on availability and at our sole discretion. The terms of changing apartments, depending on the case, may require the signing of an amendment or a new lease agreement according to the type and rate of the new accommodation. A non- refundable Administration Fee of<strong> £50</strong> will be payable in each instance and you will be responsible for cleaning the room in accordance with the terms of the Tenancy Agreement.</p>
+<p><strong>Please note :- Requests for replacement tenants received after 1 June within the Tenancy Period will not be accepted.</strong></p>
 
 
 ## Pricing
 
 
-Price Range: £384 - £885 / weekly
+Price Range: £384 - £6236 / weekly
 
 Deposit: £0
 
 
 ## Payment Details
 
-
-**Installment Options:** 1, 2, 4 instalments available
 
 **Payment Methods:** Credit/Debit Card, Bank Transfer, Phone Payment
 
@@ -131,13 +131,13 @@ Deposit: £0
 ## Room Types
 
 
-- **Non Ensuite**: £384 - £885 (10.0-37.0 sqm)
+- **Non Ensuite**: £384 - £6236 (10-37 sqm)
 
-- **Studio**: £384 - £885 (10.0-37.0 sqm)
+- **Studio**: £384 - £6236 (10-37 sqm)
 
-- **Ensuite**: £384 - £885 (10.0-37.0 sqm)
+- **Ensuite**: £384 - £6236 (10-37 sqm)
 
-- **Student Accommodation**: £384 - £885 (10.0-37.0 sqm)
+- **Student Accommodation**: £384 - £6236 (10-37 sqm)
 
 
 ## Property Highlights
@@ -167,7 +167,7 @@ Deposit: £0
 ## Utility Pricing
 
 
-- **Gas**: £5.0 / weekly
+- **Gas**: £5 / weekly
 
 - **Gym**: £7.5 / weekly
 
@@ -183,9 +183,9 @@ Deposit: £0
 
 - **Heating**: £3.17 / weekly
 
-- **Laundry**: £5.0 / weekly
+- **Laundry**: £5 / weekly
 
-- **Breakfast**: £50.0 / weekly
+- **Breakfast**: £50 / weekly
 
 - **TV Licence**: £3.6 / weekly
 
@@ -255,6 +255,80 @@ Deposit: £0
 
 ## Offers
 
+
+- **Amber Fest Exclusive: Snap £500 CASHBACK for Semester 2 Stays!** (amber_exclusive_property_offer): <p>Kick off Semester 2 with a win! Enjoy £500 CASHBACK when you book your room for the January move-in during the Amber Student Housing Fest. Simply secure your space between December 4, 2025 to December 18, 2025 to unlock this limited-time reward. Start the new term with extra savings in your pocket; don’t miss out!</p>
+
+- **Final Call: Secure Your Spot & Get £300 CASHBACK Each Now!** (property_offer): <p>Book any room type for the AY 26-27 as a squad of 3-12 friends and score £300 CASHBACK per person! All you have to do is secure your rooms and complete your tenancy agreements for at least 40 weeks from 9:00 AM on November 6, 2025, till 11:59 PM on December 31, 2025. Lock in your rooms, move in with your favourite people, and enjoy an instant win!</p>
+
+- **Cash In Together: Unlock £300 Each When You Refer & Book!** (property_offer): <p>Bring a friend along and cash in big! Book your rooms for AY 26-27 (minimum 40-week stay) before the deadline, and you’ll both unlock £300 CASHBACK each! Just sign between November 6, 2025, and December 31, 2025, move in, and enjoy a sweet payout together, because everything’s better when friends win too!</p>
+
+- **Save Up to £800+ When You Bundle Your Student Essentials!** (other_amber_offers): <p><strong>How it works:</strong></p>
+<p><br>
+<strong>Step 1: Book your accommodation with Amber</strong></p>
+<p>Complete your student housing booking on the Amber platform.</p>
+<p><strong>Step 2: Access exclusive student deals</strong></p>
+<p>Unlock discounts on essentials like SIM cards, airport transfers, shipping, gym memberships, and more.</p>
+<p><strong>Step 3: Redeem and save</strong></p>
+<p>Enjoy your choice of partner discounts for a smooth student life setup abroad.</p>
+<p><br></p>
+<p><strong>Available Offers:</strong></p>
+<ul>
+  <li><strong>#1 luggage storage network in 100+ countries with 35,000+ safe locations</strong> — book in a minute and enjoy 15% OFF everywhere with code AMBERSTUDENT! Pay £8.50 (was £10) with Bounce and travel smarter.</li>
+  <li><strong>Amber eSIM </strong>– Get a flat 20% off on your eSIM with Roamless</li>
+  <li><strong>MakeMyTrip </strong>– 6% OFF International Flights (Save up to £300 | £5,000 → £4,700)</li>
+  <li><strong>Welcome Pickups </strong>– 5% OFF Airport Transfers (Pay £342, was £361)</li>
+  <li><strong>UniKitOut</strong> – 10% OFF Student Packs (Pay £265, was £294)</li>
+  <li><strong>Tastecard</strong> – 60 Days Free + £29.99/Year (Save up to £1,210 annually)</li>
+  <li><strong>Anytime Fitness</strong> – Free 3-Day Trial + 10% OFF Membership</li>
+  <li><strong>Lingoda</strong> – 20% OFF First Month (£78.39, was £97.99)</li>
+  <li><strong>Laundryheap</strong> – 10% OFF First 5 Orders (Spend £175, Save £17.50)</li>
+</ul>
+<p><br></p>
+
+- **£90 Loyalty Bonus – Rebook Your Stay with Amber!** (other_amber_offers): <p><strong>How it works:</strong></p>
+<p><br>
+<strong>Step 1: Rebook with Amber</strong></p>
+<p>Already booked with us before? Choose your next room for the upcoming year via Amber.</p>
+<p><strong>Step 2: Confirm your new booking</strong></p>
+<p>Secure a property listed on Amber for the 2025–26 academic year.</p>
+<p><strong>Step 3: Get £90 cashback</strong></p>
+<p>Receive <strong>£90 cashback</strong> as a thank-you for choosing Amber again!</p>
+
+- **Enjoy Up to £90 Cashback When You Book with Friends on Amber!** (other_amber_offers): <p><strong>How it works:</strong></p>
+<p><br>
+<strong>Step 1: Book with friends</strong></p>
+<p>Form a group and book your student accommodations together via Amber.</p>
+<p><strong>Step 2: Everyone completes their booking</strong></p>
+<p>Ensure all members of your group confirm their bookings in eligible properties.</p>
+<p><strong>Step 3: Earn cashback per student</strong></p>
+<p>Each student receives a <strong>cashback reward</strong> based on the size of the group!</p>
+
+- **Double the Reward: Get £50 Each for Referring a Friend on Amber!** (other_amber_offers): <p>Invite your friends to book through your unique referral link, and once they book, you both get £50 cashback; win-win!&nbsp;Friendship is rewarding with amber, win up to £10,000!<br>
+To refer your friend&nbsp;👉 <a href="https://amberstudent.com/refer" rel="noreferrer" target="_blank">https://amberstudent.com/refer👈</a></p>
+<p><br></p>
+<p><strong>How the referral program works:<br>
+Step 1: Share your unique referral link</strong><br>
+Invite friends to experience amber by sharing your custom link with them.<br>
+<strong>Step 2: Your friend books a room<br>
+</strong>They book a listed property for the 2025–26 academic year using your referral link.<br>
+<strong>Step 3: You BOTH get £50 cashback<br>
+</strong>Each of you will receive £50 as a token of appreciation from amber.</p>
+
+- **Get An Additional £20 Cashback By Booking Via The Amber App** (other_amber_offers): <p>Book your student accommodation via the amber app and avail £20 cashback on your booking!</p>
+<p><br></p>
+<p><strong>How it works:</strong></p>
+<p><strong>Step 1: Download the Amber app</strong></p>
+<p>Install the official Amber Student app from the App Store or Google Play.</p>
+<p><strong>Step 2: Book your accommodation via the app</strong></p>
+<p>Complete your student accommodation booking through the Amber app interface.</p>
+<p><strong>Step 3: Get £20 cashback</strong></p>
+<p>Receive an extra £20 cashback on top of any eligible ongoing offers!</p>
+
+- **Amber Fest Exclusive: Claim FREE Airport Pick-Up!** (amber_exclusive_property_offer): <p>Arrive stress-free for the 2026–2027 academic year! Enjoy complimentary airport pick-up when you book a minimum 39-week tenancy during the Amber Student Housing Fest, running from December 4, 2025, to December 18, 2025. Lock in your room and start your journey with ease; this special offer won’t last long!</p>
+<p><br></p>
+<p><br></p>
+
+- **Enjoy FREE Bi-Weekly Room Cleaning!** (property_offer): <p>Step into premium student living with FREE bi-weekly room cleaning if you sign a minimum 44-week tenancy at this property. Focus on studies, not chores! Claim this benefit now by booking your room and experience hassle-free living. This offer is valid from 09:00 on 26 February 2025 until 23:59 on 31 December 2025. Secure your spot now and start living the easy way!</p>
 
 - **Cashback** (cashback): £300 cashback
 
@@ -370,22 +444,22 @@ Total Images: 32
 ## Links
 
 
-- https://amberstudent.com/places/search/into-london-world-education-centre-2507038826580
-
 - https://amberstudent.com/places/search/camden-1811021514723
 
-- https://amberstudent.com/places/search/united-kingdom-1811011902157
-
-- https://amberstudent.com/places/search/city-st-george-s-university-of-london-tooting-2504245201685
+- https://amberstudent.com/places/search/into-london-world-education-centre-2507038826580
 
 - https://amberstudent.com/places/search/bloomsbury-1811024209979
-
-- https://amberstudent.com/places/search/shoreditch-1811024527259
 
 - https://amberstudent.com/places/search/northumbria-university-london-campus-1904181012873
 
 - https://amberstudent.com/blog/post/how-to-use-london-underground
 
-- https://amberstudent.com/places/search/london-1811028205760
+- https://amberstudent.com/places/search/united-kingdom-1811011902157
+
+- https://amberstudent.com/places/search/city-st-george-s-university-of-london-tooting-2504245201685
+
+- https://amberstudent.com/places/search/shoreditch-1811024527259
 
 - https://amberstudent.com/places/search/into-city-1811287003318
+
+- https://amberstudent.com/places/search/london-1811028205760

@@ -1,0 +1,2492 @@
+{
+  "house": {
+    "house_id": 1512321,
+    "sku": "S01512321",
+    "type_id": 3,
+    "sub_type_id": 1,
+    "cust_id": 0,
+    "supplier_id": 689,
+    "city_id": 79,
+    "country_id": 840,
+    "house_status": 2,
+    "publish_type": 0,
+    "title": "Redpoint Gainesville",
+    "bed_num": 258,
+    "favorite_count": 9,
+    "booking_status": 1,
+    "sub_type": 1,
+    "built_date": "2008",
+    "renovate_date": "",
+    "unit_count": 0,
+    "bed_count": 258,
+    "cover_image": {
+      "media_id": "01HW8Y4F8N58EP7HB5M66Q4GCR",
+      "path": "image/1381/01HW8Y4F8N58EP7HB5M66Q4GCR.webp",
+      "suffix": [
+        "g",
+        "h"
+      ]
+    },
+    "staticmap_image": "https://img.uhzcdn.com/images/staticmap/375x200/13_2_29.641182_-82.3973601.jpg",
+    "installment_count": 0,
+    "lease_unit": "MONTH",
+    "currency": {
+      "abbr": "USD"
+    },
+    "rent_amount": {
+      "amount": 619,
+      "abbr": "USD"
+    },
+    "promo_amount": {
+      "amount": 0,
+      "abbr": "USD"
+    },
+    "original_amount": {
+      "amount": 619,
+      "abbr": "USD"
+    },
+    "has_final_promo_value": 0,
+    "amenities": [
+      {
+        "id": 2146
+      },
+      {
+        "id": 86
+      },
+      {
+        "id": 2021
+      },
+      {
+        "id": 2258
+      },
+      {
+        "id": 2076
+      },
+      {
+        "id": 3
+      },
+      {
+        "id": 17
+      },
+      {
+        "id": 2091
+      },
+      {
+        "id": 113
+      }
+    ],
+    "utilities": {
+      "items": [
+        {
+          "id": 2037,
+          "description": ""
+        }
+      ],
+      "extra_charges": null
+    },
+    "payment_method": [
+      9,
+      11
+    ],
+    "house_url": "us/gainesville/detail-apartments-1512321",
+    "media_count": 15,
+    "country_unique_name": "us"
+  },
+  "building_attribute": null,
+  "location": {
+    "address": "5120 SW 13th Place, Gainesville, Florida 32607",
+    "zipcode": "32607",
+    "lat": 29.641165,
+    "lng": -82.395144,
+    "place_id": "ChIJcVEEF7a86IgRR3nYXjxzyk4",
+    "street_view_lat": 0,
+    "street_view_lng": 0
+  },
+  "country": {
+    "country_name": "United States",
+    "country_id": 840,
+    "country_unique_name": "us",
+    "ab": "US",
+    "lang": {
+      "zh_cn": "美国",
+      "en_us": "United States",
+      "zh_tc": "美國"
+    }
+  },
+  "state": {
+    "state_name": "Florida",
+    "state_id": 43,
+    "state_unique_name": "",
+    "lang": {
+      "zh_cn": "佛罗里达州",
+      "en_us": "Florida",
+      "zh_tc": "佛羅里達州"
+    }
+  },
+  "city": {
+    "city_name": "Gainesville",
+    "lang": {
+      "zh_cn": "盖恩斯维尔",
+      "en_us": "Gainesville",
+      "zh_tc": "蓋恩斯維爾"
+    },
+    "city_id": 79,
+    "city_unique_name": "gainesville"
+  },
+  "about": {
+    "text": "【Apartment Information】\nThe apartment was built in 2008 and has 3 floors\n【Location】\n39 minutes by bus to the University of Florida, 5-7 minutes by car. To the west of the school, life is convenient. Offers two-bedroom, three-bedroom and four-bedroom units. Apartment facilities include a gym, coffee bar, computer room, parking lot, etc. There is a full set of furniture indoors, equipped with indoor washing and drying machines.\n【Surroundings】\n30 minutes by bus to the business district, nearby Wal-Mart Supermarket and Sam Supermarket\n【Inside the Apartment】\nFully furnished\nPrivate bathroom\nIndoor washing and drying\nFull kitchen\nHigh speed internet\nElectronic locks\nSite management\nEmergency maintenance\n【Public Utilities】\n24-hour fitness center\nPrivate study space and media room\nCommunity lounges and clubs\nMovie/screening hall\nResort style swimming pool and cabanas\nBBQ area and fire pit\nBasketball court\nBeach volleyball court\nSocial events for residents and friends\nPet friendly",
+    "text_strip_html": "【Apartment Information】\nThe apartment was built in 2008 and has 3 floors\n【Location】\n39 minutes by bus to the University of Florida, 5-7 minutes by car. To the west of the school, life is convenient. Offers two-bedroom, three-bedroom and four-bedroom units. Apartment facilities include a gym, coffee bar, computer room, parking lot, etc. There is a full set of furniture indoors, equipped with indoor washing and drying machines.\n【Surroundings】\n30 minutes by bus to the business district, nearby Wal-Mart Supermarket and Sam Supermarket\n【Inside the Apartment】\nFully furnished\nPrivate bathroom\nIndoor washing and drying\nFull kitchen\nHigh speed internet\nElectronic locks\nSite management\nEmergency maintenance\n【Public Utilities】\n24-hour fitness center\nPrivate study space and media room\nCommunity lounges and clubs\nMovie/screening hall\nResort style swimming pool and cabanas\nBBQ area and fire pit\nBasketball court\nBeach volleyball court\nSocial events for residents and friends\nPet friendly",
+    "need_translate": 0
+  },
+  "supplier": {
+    "name": "The Scion Group LLC",
+    "logo": "",
+    "originated": 0,
+    "sub_type_id": 1
+  },
+  "contacts": null,
+  "features": [
+    {
+      "hf_id": 2585305,
+      "id": 2146,
+      "sub_type": 11,
+      "icon_font": "&#xe7a9;",
+      "name": "24 hours security",
+      "icon_class": "icon-anbaorenyuan"
+    },
+    {
+      "hf_id": 2585298,
+      "id": 86,
+      "sub_type": 56,
+      "icon_font": "&#xe6b7;",
+      "name": "Laundry Room",
+      "icon_class": "icon-xiyijix-"
+    },
+    {
+      "hf_id": 2628807,
+      "id": 2021,
+      "sub_type": 56,
+      "icon_font": "&#xe6b3;",
+      "name": "Wi-Fi",
+      "icon_class": "icon-wuxianyoux-1"
+    },
+    {
+      "hf_id": 2585306,
+      "id": 2258,
+      "sub_type": 56,
+      "icon_font": "&#xe898;",
+      "name": "Study Room",
+      "icon_class": "icon-xuexi"
+    },
+    {
+      "hf_id": 2585310,
+      "id": 2076,
+      "sub_type": 56,
+      "icon_font": "&#xe88a;",
+      "name": "Lounge",
+      "icon_class": "icon-kafei"
+    },
+    {
+      "hf_id": 2585300,
+      "id": 3,
+      "sub_type": 57,
+      "icon_font": "&#xe83f;",
+      "name": "Gym",
+      "icon_class": "icon-huifang_yundong"
+    },
+    {
+      "hf_id": 2585301,
+      "id": 17,
+      "sub_type": 57,
+      "icon_font": "&#xe889;",
+      "name": "Swimming pool",
+      "icon_class": "icon-yongchi"
+    },
+    {
+      "hf_id": 2585302,
+      "id": 2091,
+      "sub_type": 57,
+      "icon_font": "&#xe88e;",
+      "name": "Volleyball Court",
+      "icon_class": "icon-qiuchang"
+    },
+    {
+      "hf_id": 2585308,
+      "id": 113,
+      "sub_type": 57,
+      "icon_font": "&#xe881;",
+      "name": "Cinema room",
+      "icon_class": "icon-dianying"
+    },
+    {
+      "hf_id": 5278768,
+      "id": 2056,
+      "sub_type": 61,
+      "icon_font": "&#xe76b;",
+      "name": "Mattress",
+      "icon_class": "icon-chuangdianx-"
+    },
+    {
+      "hf_id": 5278770,
+      "id": 2062,
+      "sub_type": 63,
+      "icon_font": "&#xe770;",
+      "name": "Sofa",
+      "icon_class": "icon-shafax-"
+    },
+    {
+      "hf_id": 5278769,
+      "id": 2181,
+      "sub_type": 61,
+      "icon_font": "&#xe666;",
+      "name": "Lock",
+      "icon_class": "icon-dianyoux-2"
+    },
+    {
+      "hf_id": 5278764,
+      "id": 92,
+      "sub_type": 61,
+      "icon_font": "&#xe6af;",
+      "name": "Bed",
+      "icon_class": "icon-chuangyoux-1"
+    },
+    {
+      "hf_id": 5278765,
+      "id": 93,
+      "sub_type": 61,
+      "icon_font": "&#xe6b0;",
+      "name": "Desk",
+      "icon_class": "icon-zhuozix-1"
+    },
+    {
+      "hf_id": 5278766,
+      "id": 2006,
+      "sub_type": 61,
+      "icon_font": "&#xe6b1;",
+      "name": "Chairs",
+      "icon_class": "icon-yiziyoux-1"
+    },
+    {
+      "hf_id": 5278767,
+      "id": 2012,
+      "sub_type": 61,
+      "icon_font": "&#xe6ae;",
+      "name": "Closets",
+      "icon_class": "icon-yimaojianx-"
+    }
+  ],
+  "features_image": [],
+  "features_faq": [],
+  "features_type": [
+    {
+      "sub_type": 11,
+      "name": "Safety",
+      "sort": 10
+    },
+    {
+      "sub_type": 56,
+      "name": "Shared Community",
+      "sort": 10
+    },
+    {
+      "sub_type": 57,
+      "name": "Fitness & Recreation",
+      "sort": 10
+    },
+    {
+      "sub_type": 61,
+      "name": "Bedroom",
+      "sort": 10
+    },
+    {
+      "sub_type": 63,
+      "name": "Living Room",
+      "sort": 10
+    }
+  ],
+  "price_trend": [
+    {
+      "name": "2 Bed 2 Bath",
+      "unit_id": 465039,
+      "items": [
+        {
+          "tenancy_id": 1378894,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    },
+    {
+      "name": "2 Bed 2 Bath FLAT",
+      "unit_id": 225129,
+      "items": [
+        {
+          "tenancy_id": 331473,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    },
+    {
+      "name": "2 Bed 2 Bath GARDEN",
+      "unit_id": 225128,
+      "items": [
+        {
+          "tenancy_id": 331468,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    },
+    {
+      "name": "2 Bed 2.5 Bath",
+      "unit_id": 225130,
+      "items": [
+        {
+          "tenancy_id": 331474,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    },
+    {
+      "name": "3 Bed 3 Bath",
+      "unit_id": 212180,
+      "items": [
+        {
+          "tenancy_id": 291735,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    },
+    {
+      "name": "3 Bed 3 Bath TOWNHOME",
+      "unit_id": 212179,
+      "items": [
+        {
+          "tenancy_id": 291734,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    },
+    {
+      "name": "4 Bed 4 Bath",
+      "unit_id": 212178,
+      "items": [
+        {
+          "tenancy_id": 291733,
+          "lease_time": 12,
+          "lease_unit": "MONTH",
+          "count": 1
+        }
+      ],
+      "count": 1,
+      "sort": 3
+    }
+  ],
+  "floor_plan": [],
+  "installment": [],
+  "utilities": [
+    {
+      "id": 2108,
+      "type": 29,
+      "name": "Content Insurance"
+    },
+    {
+      "id": 2452,
+      "type": 29,
+      "name": "Internet"
+    },
+    {
+      "id": 2461,
+      "type": 29,
+      "name": "Air Conditioning"
+    },
+    {
+      "id": 2002,
+      "type": 29,
+      "name": "Water is included"
+    },
+    {
+      "id": 2004,
+      "type": 29,
+      "name": "Electricity"
+    },
+    {
+      "id": 2005,
+      "type": 29,
+      "name": "Gas"
+    },
+    {
+      "id": 2020,
+      "type": 29,
+      "name": "Heating"
+    },
+    {
+      "id": 2541,
+      "type": 29,
+      "name": "No Bills included"
+    },
+    {
+      "id": 2037,
+      "type": 29,
+      "name": "Trash fee"
+    },
+    {
+      "id": 2038,
+      "type": 29,
+      "name": "Cable bill"
+    },
+    {
+      "id": 2039,
+      "type": 29,
+      "name": "Sewer fee"
+    },
+    {
+      "id": 2040,
+      "type": 29,
+      "name": "Parking fee"
+    }
+  ],
+  "payment_method": [
+    {
+      "value": 1,
+      "name": "Alipay"
+    },
+    {
+      "value": 2,
+      "name": "Visa/Master"
+    },
+    {
+      "value": 4,
+      "name": "WeChat"
+    },
+    {
+      "value": 5,
+      "name": "UnionPay"
+    },
+    {
+      "value": 6,
+      "name": "International bank transfer"
+    },
+    {
+      "value": 7,
+      "name": "Cash cheque"
+    },
+    {
+      "value": 8,
+      "name": "Money Order"
+    },
+    {
+      "value": 9,
+      "name": "Destination country/region bank debit card"
+    },
+    {
+      "value": 10,
+      "name": "TransferMate"
+    },
+    {
+      "value": 11,
+      "name": "Visa/Master"
+    }
+  ],
+  "fees": {
+    "other_fees": [
+      {
+        "price_id": 14,
+        "title": "Service Fee",
+        "tips": "uhomes collects the service fee for non-partnered properties instead of  landlords or property owners.",
+        "payment_policy": "",
+        "payment_method": [],
+        "payment_time": "",
+        "sort": 1,
+        "description": "",
+        "rmb_amount": 980,
+        "amount": {
+          "amount": 140,
+          "abbr": "USD"
+        },
+        "lease_time": 0,
+        "people": 0,
+        "lease_unit": "ONE TIME",
+        "amount_lease": 0,
+        "amount_lease_unit": "MONTH",
+        "symbol": "US$",
+        "people_unit": 1,
+        "people_unit_lang": "person"
+      }
+    ],
+    "rent_fees": [
+      {
+        "type": "rent_amount",
+        "amount": {
+          "amount": 619,
+          "abbr": "USD"
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "tag_id": 13205,
+      "name": "Gym",
+      "color": "#555555",
+      "activity_time": 0,
+      "expire_time": 0,
+      "bg_color": "#F5F5F5",
+      "sort": 3
+    },
+    {
+      "tag_id": 13224,
+      "name": "Pets friendly",
+      "color": "#555555",
+      "activity_time": 0,
+      "expire_time": 0,
+      "bg_color": "#F5F5F5",
+      "sort": 2
+    }
+  ],
+  "service_tags": [],
+  "rules": [
+    {
+      "cancel_policy_special_desc": "",
+      "cancel_policy_time_limit_desc": "",
+      "dateline_cancel_policy_desc": "",
+      "is_show_cancel_policy": 0,
+      "items": [],
+      "policy_text": {
+        "text": "No cancellations allowed. If you can't move in after signing, find a subtenant or fulfill the contract as agreed. Subletting may have additional fees determined by the apartment management.",
+        "need_translate": 0
+      },
+      "policy_type": "cancel",
+      "show_cancel_policy_desc": "",
+      "sort": 1
+    },
+    {
+      "items": [
+        {
+          "title": "Pet allowed",
+          "description": ""
+        }
+      ],
+      "policy_type": "pets",
+      "sort": 3
+    }
+  ],
+  "reviews": null,
+  "switch": {
+    "is_favorite": 0,
+    "is_submit_from": 1,
+    "is_live_video_tour": 0,
+    "is_show_only_enquire": 0,
+    "is_show_pickup": 0,
+    "is_show_tuition": 0,
+    "is_show_roommate": 1,
+    "is_call_for_rent": 0,
+    "show_review_count": 5,
+    "is_show_price_trend": 1,
+    "on_site_verification": 0,
+    "on_site_video": 0,
+    "is_outer_booking": 0,
+    "is_has_room": 0,
+    "is_has_sublease": 0,
+    "is_show_bed": 1,
+    "is_price_payment_pledge": 1,
+    "is_show_waiting": 0,
+    "is_show_floor_plan": 1,
+    "is_show_ai_rec": 1,
+    "is_exclusive_listing": 0,
+    "is_exclusive_offer": 0,
+    "is_exclusive_partner": 0,
+    "is_china_exclusive_partner": 0,
+    "lease_time_range": [],
+    "is_show_digital_human": 0,
+    "is_house_report": 0,
+    "is_agent_report": 1,
+    "is_crm_roommate": 0,
+    "is_lock_room_type_info": 0,
+    "is_has_image": 1,
+    "is_has_video": 0
+  },
+  "tips": {
+    "on_site_verification": "As part of our commitment to safety and transparency, uhomes.com conducts on-site verification of student housing, providing authentic and dependable information of properties to everyone.",
+    "on_site_verification_images": [],
+    "on_site_verification_videos": [],
+    "room": "View the specific room details of the apartment type, this may support you in making  a choice.",
+    "sub_type": {
+      "title": "Student Accommodation",
+      "sub_title": "",
+      "items": [
+        {
+          "title": "Residents",
+          "content": "Students only"
+        },
+        {
+          "title": "Management",
+          "content": "Centrally managed"
+        },
+        {
+          "title": "Management Team",
+          "content": "Large student apartment companies"
+        },
+        {
+          "title": "Facilities",
+          "content": "Well-equipped"
+        },
+        {
+          "title": "Security",
+          "content": "CCTV, security team, access cards"
+        }
+      ]
+    },
+    "outer_booking": "Book without waiting for the consultant to respond. But the room still can be cancelled if you don't pay the deposit in time.",
+    "media_bottom": [
+      {
+        "is_exclusive_offer": 0,
+        "expired_time": 1766937599,
+        "remain_time": 1140686,
+        "offer_amount": {
+          "amount": 98.5,
+          "abbr": "USD"
+        },
+        "desc": "Offers up to ",
+        "type": "exclusive_offer"
+      }
+    ],
+    "live_video_tour": "With the live video tour, you can interact directly with the landlord. Choose rooms, pay a refundable deposit. Landlord confirms during the live session. If not, full deposit refund. Join the live tour and have fun!",
+    "peace_of_mind": "",
+    "consult_count": 10,
+    "price_guarantee": {
+      "title": "Lower Price Guarantee",
+      "guarantee_title": "uhomes.com will provide a better offer for the property if you find a lower price on other websites. Price- match guarantee applies to group order cashback, recommendation bonus, and other promotions.",
+      "items": [
+        {
+          "sub_title": "We will provide you with a higher discount price if the property meets the following conditions:",
+          "items": [
+            {
+              "desc": "The room type and tenancy of the selected property are exactly the same."
+            },
+            {
+              "desc": "The final number of people who book the property in the group buy offers are completely the same."
+            },
+            {
+              "desc": "The price and offers provided by the third party are real and effective (verified by uhomes.com)."
+            }
+          ]
+        },
+        {
+          "sub_title": "The price-match guarantee will be failed under the following conditions:",
+          "items": [
+            {
+              "desc": "The discount price is provided by vendors instead of other third party apartment booking platforms."
+            },
+            {
+              "desc": "The apartment/room type have not been listed or provided by uhomes.com."
+            },
+            {
+              "desc": "The discount contains extra service that uhomes.com does not provide."
+            },
+            {
+              "desc": "You have successfully booked a property on uhomes.com."
+            }
+          ]
+        },
+        {
+          "sub_title": "To ensure you get the price-match guarantee, please:",
+          "items": [
+            {
+              "desc": "Provide us with the property and offer links so that we can check if they are true and meet the requirements.\""
+            },
+            {
+              "desc": "Inform us before the booking."
+            }
+          ]
+        }
+      ]
+    },
+    "room_type_intro": [
+      {
+        "type_id": 1,
+        "name": "Single Room",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "A single room typically accommodates one person. It usually contains a single bed and basic amenities.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/SingleRoom3x.png"
+      },
+      {
+        "type_id": 2,
+        "name": "Studio",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "A studio room is a self-contained living space that typically includes a bedroom, a kitchenette, and a private bathroom all in one room. It is designed for single occupancy.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/Studio3x.png"
+      },
+      {
+        "type_id": 3,
+        "name": "Shared Room",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "A shared room typically refers to an individual space for relaxing and study with shared bedrooms, shared kitchenette and shared living spaces.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/SharedRoom3x.png"
+      },
+      {
+        "type_id": 4,
+        "name": "1B",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "\"1B\" typically refers to a one-bedroom apartment. It includes a separate bedroom, a living area, a kitchen, and a bathroom.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/1B3x.png"
+      },
+      {
+        "type_id": 5,
+        "name": "2B",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "\"2B\" typically refers to a two-bedroom apartment. It includes two separate bedrooms, a living area, a kitchen, and a bathroom.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/2B3x.png"
+      },
+      {
+        "type_id": 6,
+        "name": "3B",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "\"3B\" typically refers to a three-bedroom apartment. It includes three separate bedrooms, a living area, a kitchen, and one or more bathrooms.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/3B3x.png"
+      },
+      {
+        "type_id": 7,
+        "name": "4B",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "\"4B\" typically refers to a four-bedroom apartment. It includes four separate bedrooms, a living area, a kitchen, and one or more bathrooms.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/4B3x.png"
+      },
+      {
+        "type_id": 10,
+        "name": "5B+",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "\"5B+\" typically refers to apartment with five or more bedrooms. It includes five or more separate bedrooms, a living area, a kitchen, and one or more bathrooms.",
+        "icon": "https://img.uhzcdn.com/static/template/5b.png"
+      }
+    ],
+    "cancellation_cooling_period": null,
+    "final_promo_value": "Price may change with market conditions. For the final price and discounts, please refer to the contract.",
+    "exclusive_introduce": null,
+    "is_show_available_room": 0,
+    "available_room": 0,
+    "digital_human_videos": null,
+    "term": {
+      "term": "2026/27",
+      "year": "2026Fall",
+      "short_year": "26Fall",
+      "desc": "The 2026Fall prices are not fully released yet, and current prices and lease terms may differ from the actual ones. You can submit your information in advance to secure your spot and enjoy exclusive offers, exclusive listings, and free gifts. For details, please contact your consultant. "
+    },
+    "top_picks_rank": null,
+    "live_with_ceos": {
+      "is_live_with_ceos": 0,
+      "live_with_ceo_type": 0,
+      "logo": null
+    },
+    "installment_remind": ""
+  },
+  "room_types": {
+    "bathroom": [
+      {
+        "id": 39,
+        "name": "Private bathroom"
+      }
+    ],
+    "bed_size": [],
+    "bed_style": [],
+    "kitchen": [
+      {
+        "id": 80,
+        "name": "Shared kitchen"
+      }
+    ],
+    "orientation": [
+      {
+        "id": 42,
+        "name": "south"
+      },
+      {
+        "id": 43,
+        "name": "north"
+      },
+      {
+        "id": 44,
+        "name": "east"
+      },
+      {
+        "id": 45,
+        "name": "west"
+      },
+      {
+        "id": 81,
+        "name": "southeast"
+      },
+      {
+        "id": 82,
+        "name": "southwest"
+      },
+      {
+        "id": 83,
+        "name": "northeast"
+      },
+      {
+        "id": 84,
+        "name": "northwest"
+      }
+    ],
+    "room_type": [
+      {
+        "type_id": 1,
+        "name": "Single Room",
+        "intro": "",
+        "intro_icon": "",
+        "intro_pc_icon": "",
+        "description": "A single room typically accommodates one person. It usually contains a single bed and basic amenities.",
+        "icon": "https://img.uhzcdn.com/static/app/2020/12/SingleRoom3x.png",
+        "sort": 1
+      }
+    ],
+    "room_type_items": [
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22K0SM8J1WYYYX5YVP6TE",
+              "path": "image/1389/01HWP22K0SM8J1WYYYX5YVP6TE.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 212178,
+          "sku": "S015123210000",
+          "type_id": 1,
+          "booking_status": 1,
+          "sort": 7,
+          "name": "4 Bed 4 Bath",
+          "bed_count": 1,
+          "bathroom_count": 1,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 3,
+          "rent_amount": {
+            "amount": 619,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 619,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            4
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 150.6
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1621.06
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22K0SM8J1WYYYX5YVP6TE",
+            "path": "image/1389/01HWP22K0SM8J1WYYYX5YVP6TE.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 2056
+          },
+          {
+            "id": 2062
+          },
+          {
+            "id": 2181
+          },
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 291733,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 1,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 3,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 619,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 619,
+              "lease_time_sort": 12
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 1,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 1,
+          "booking_status_sort": 1,
+          "price_sort": 619,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22MAHBXRE1MK3CCDG76XP",
+              "path": "image/1383/01HWP22MAHBXRE1MK3CCDG76XP.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 212179,
+          "sku": "S015123210001",
+          "type_id": 1,
+          "booking_status": 1,
+          "sort": 6,
+          "name": "3 Bed 3 Bath TOWNHOME",
+          "bed_count": 1,
+          "bathroom_count": 1,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 3,
+          "rent_amount": {
+            "amount": 679,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 679,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            3
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 137.7
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1482.2
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22MAHBXRE1MK3CCDG76XP",
+            "path": "image/1383/01HWP22MAHBXRE1MK3CCDG76XP.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 2062
+          },
+          {
+            "id": 2181
+          },
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          },
+          {
+            "id": 2056
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 291734,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 1,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 3,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 679,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 679,
+              "lease_time_sort": 12
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 1,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 2,
+          "booking_status_sort": 1,
+          "price_sort": 679,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22NN5CG3KADMFV6YXD4JM",
+              "path": "image/1391/01HWP22NN5CG3KADMFV6YXD4JM.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 212180,
+          "sku": "S015123210002",
+          "type_id": 1,
+          "booking_status": 1,
+          "sort": 5,
+          "name": "3 Bed 3 Bath",
+          "bed_count": 1,
+          "bathroom_count": 1,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 3,
+          "rent_amount": {
+            "amount": 679,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 679,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            3
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 146.3
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1574.77
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22NN5CG3KADMFV6YXD4JM",
+            "path": "image/1391/01HWP22NN5CG3KADMFV6YXD4JM.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 2181
+          },
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          },
+          {
+            "id": 2056
+          },
+          {
+            "id": 2062
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 291735,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 1,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 3,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 679,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 679,
+              "lease_time_sort": 12
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 1,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 3,
+          "booking_status_sort": 1,
+          "price_sort": 679,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22Q0M4EQZRY7694V6RFYM",
+              "path": "image/1399/01HWP22Q0M4EQZRY7694V6RFYM.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 225128,
+          "sku": "S015123210003",
+          "type_id": 1,
+          "booking_status": 1,
+          "sort": 1,
+          "name": "2 Bed 2 Bath GARDEN",
+          "bed_count": 1,
+          "bathroom_count": 1,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 3,
+          "rent_amount": {
+            "amount": 829,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 829,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            2
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 107.5
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1157.13
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22Q0M4EQZRY7694V6RFYM",
+            "path": "image/1399/01HWP22Q0M4EQZRY7694V6RFYM.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 2181
+          },
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          },
+          {
+            "id": 2056
+          },
+          {
+            "id": 2062
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 331468,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 1,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 3,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 829,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 829,
+              "lease_time_sort": 12
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 1,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 4,
+          "booking_status_sort": 1,
+          "price_sort": 829,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22RHQ5DW4HR7Z84QVJM88",
+              "path": "image/1397/01HWP22RHQ5DW4HR7Z84QVJM88.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 225129,
+          "sku": "S015123210004",
+          "type_id": 1,
+          "booking_status": 1,
+          "sort": 2,
+          "name": "2 Bed 2 Bath FLAT",
+          "bed_count": 1,
+          "bathroom_count": 1,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 3,
+          "rent_amount": {
+            "amount": 869,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 869,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            2
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 113.4
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1220.64
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22RHQ5DW4HR7Z84QVJM88",
+            "path": "image/1397/01HWP22RHQ5DW4HR7Z84QVJM88.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          },
+          {
+            "id": 2056
+          },
+          {
+            "id": 2062
+          },
+          {
+            "id": 2181
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 331473,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 1,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 3,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 869,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 869,
+              "lease_time_sort": 12
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 1,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 5,
+          "booking_status_sort": 1,
+          "price_sort": 869,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22TBGXA042106DH3H8SMP",
+              "path": "image/1393/01HWP22TBGXA042106DH3H8SMP.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 225130,
+          "sku": "S015123210005",
+          "type_id": 1,
+          "booking_status": 1,
+          "sort": 4,
+          "name": "2 Bed 2.5 Bath",
+          "bed_count": 1,
+          "bathroom_count": 1,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 3,
+          "rent_amount": {
+            "amount": 879,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 879,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            2
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 115
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1237.86
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22TBGXA042106DH3H8SMP",
+            "path": "image/1393/01HWP22TBGXA042106DH3H8SMP.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          },
+          {
+            "id": 2056
+          },
+          {
+            "id": 2062
+          },
+          {
+            "id": 2181
+          },
+          {
+            "id": 92
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 331474,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 1,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 3,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 879,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 879,
+              "lease_time_sort": 12
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 1,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 6,
+          "booking_status_sort": 1,
+          "price_sort": 879,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01HWP22VV25D8DFGB2JRK47WET",
+              "path": "image/1383/01HWP22VV25D8DFGB2JRK47WET.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+              "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+              "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 3,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 0,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 465039,
+          "sku": "S015123210006",
+          "type_id": 1,
+          "booking_status": 2,
+          "sort": 3,
+          "name": "2 Bed 2 Bath",
+          "bed_count": 1,
+          "bathroom_count": 0,
+          "bathroom_style_id": 39,
+          "kitchen_type": 80,
+          "lease_unit": "MONTH",
+          "roommate_count": "",
+          "price_unit": 0,
+          "rent_amount": {
+            "amount": 814,
+            "abbr": "USD"
+          },
+          "promo_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "original_price": {
+            "amount": 0,
+            "abbr": "USD"
+          },
+          "has_final_promo_value": 0,
+          "bedroom_count": 1,
+          "unit_person_count": [
+            2
+          ],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 0,
+            "max": 113.4
+          },
+          "area_sqft": {
+            "min": 0,
+            "max": 1220.64
+          },
+          "bed_info": [],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HWP22VV25D8DFGB2JRK47WET",
+            "path": "image/1383/01HWP22VV25D8DFGB2JRK47WET.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 2012
+          },
+          {
+            "id": 2056
+          },
+          {
+            "id": 2181
+          },
+          {
+            "id": 2062
+          },
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "Furnished"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 1378894,
+            "lease_time": 12,
+            "lease_time_max": 0,
+            "lease_unit": "MONTH",
+            "booking_status": 2,
+            "start_date": "2025-08-14",
+            "start_date_max": "",
+            "end_date": "2026-07-22",
+            "end_date_max": "",
+            "price_unit": 0,
+            "is_portal_booking": 0,
+            "term": "2025/26",
+            "has_final_promo_value": 0,
+            "discount_lease_term": null,
+            "service_tags": [],
+            "rent_amount": {
+              "amount": 814,
+              "abbr": "USD"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "promo_amount": {
+              "amount": 0,
+              "abbr": "USD"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 1,
+              "button_type": 2,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 2,
+              "price_sort": 814,
+              "lease_time_sort": 12
+            },
+            "sort": 2,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 0,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 1,
+          "is_pre_sale": 0,
+          "sort": 7,
+          "booking_status_sort": 2,
+          "price_sort": 814,
+          "lease_time_sort": 12
+        },
+        "has_promo": 0
+      }
+    ],
+    "switch": {
+      "unit_sort_type": 0,
+      "display_type": 1,
+      "_is_show_only_enquire": 0
+    }
+  },
+  "rooms": null,
+  "media": [
+    {
+      "type": "image",
+      "count": 15,
+      "items": [
+        {
+          "media_img": {
+            "media_id": "01HW8Y4F8N58EP7HB5M66Q4GCR",
+            "path": "image/1381/01HW8Y4F8N58EP7HB5M66Q4GCR.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "house",
+          "group": "house_1",
+          "photoIndex": 0
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y4HB9EE1Z4Y2ZQ43FXTJE",
+            "path": "image/1393/01HW8Y4HB9EE1Z4Y2ZQ43FXTJE.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "house",
+          "group": "house_1",
+          "photoIndex": 1
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5KD1WEZS0DHEZQRAPN31",
+            "path": "image/1391/01HW8Y5KD1WEZS0DHEZQRAPN31.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "house",
+          "group": "house_1",
+          "photoIndex": 2
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5N7D3E1QBB17D4QPGR5G",
+            "path": "image/1389/01HW8Y5N7D3E1QBB17D4QPGR5G.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "house",
+          "group": "house_1",
+          "photoIndex": 3
+        },
+        {
+          "media_img": {
+            "media_id": "01HWP22HA0C6GCFTNGFV22GAAZ",
+            "path": "image/1389/01HWP22HA0C6GCFTNGFV22GAAZ.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_1",
+          "photoIndex": 4
+        },
+        {
+          "media_img": {
+            "media_id": "01HWP22XCFBDF8YEH5G6QNJGBX",
+            "path": "image/1389/01HWP22XCFBDF8YEH5G6QNJGBX.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_1",
+          "photoIndex": 5
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y52XQV93ZK1EXDRDDR723",
+            "path": "image/1381/01HW8Y52XQV93ZK1EXDRDDR723.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 6
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y54RMVQGYQVT131DPVWJ8",
+            "path": "image/1387/01HW8Y54RMVQGYQVT131DPVWJ8.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 7
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y56FY85M46RRHXACSC93D",
+            "path": "image/1393/01HW8Y56FY85M46RRHXACSC93D.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 8
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y588VXTKRAGS5AZ1D3BRY",
+            "path": "image/1399/01HW8Y588VXTKRAGS5AZ1D3BRY.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 9
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5A7QBT70DCZ5PHDFHK8R",
+            "path": "image/1383/01HW8Y5A7QBT70DCZ5PHDFHK8R.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 10
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5C4WQ7GJVEWYNWPKVMH7",
+            "path": "image/1385/01HW8Y5C4WQ7GJVEWYNWPKVMH7.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 11
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5DXT3G4KHXWP9SHTRC87",
+            "path": "image/1397/01HW8Y5DXT3G4KHXWP9SHTRC87.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 12
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5FVSKR5W0QE5XB932TXJ",
+            "path": "image/1391/01HW8Y5FVSKR5W0QE5XB932TXJ.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 13
+        },
+        {
+          "media_img": {
+            "media_id": "01HW8Y5HJWD1XWWCTPP97J147D",
+            "path": "image/1389/01HW8Y5HJWD1XWWCTPP97J147D.webp",
+            "suffix": [
+              "g",
+              "h"
+            ]
+          },
+          "source_type": 2,
+          "source": "unit",
+          "group": "unit_house_3",
+          "photoIndex": 14
+        }
+      ]
+    }
+  ],
+  "school": {
+    "school_id": 242,
+    "country_id": 840,
+    "city_id": 79,
+    "weight": 758,
+    "ab": "UFL",
+    "school_unique_name": "university-of-florida-ufl",
+    "school_name": "University of Florida （UFL）",
+    "location": {
+      "lat": 29.643633,
+      "lng": -82.35493,
+      "address": "2274 Museum Road, Gainesville, FL 32603",
+      "place_id": ""
+    },
+    "house_count_shelve": 38,
+    "distance": 3.9,
+    "polyline_id": 994734,
+    "traffic": [
+      {
+        "type": "walking",
+        "distance": 5.26,
+        "duration": 63
+      },
+      {
+        "type": "cycling",
+        "distance": 5.92,
+        "duration": 19
+      },
+      {
+        "type": "transit",
+        "distance": 5.99,
+        "duration": 25
+      },
+      {
+        "type": "driving",
+        "distance": 5.92,
+        "duration": 13
+      }
+    ]
+  },
+  "seo": {
+    "videos": []
+  },
+  "navigate": [
+    {
+      "name": "United States",
+      "url": "country/us"
+    },
+    {
+      "name": "Gainesville",
+      "url": "us/gainesville"
+    }
+  ]
+}

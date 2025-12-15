@@ -78,6 +78,7 @@ Writes to `V0_Comparison_Results` Google Sheet:
 
 **Metrics Compared:**
 - Room type count
+- Room type count by category (Studio / Ensuite / Non Ensuite)
 - Available tenancies (matches website display)
 - Total tenancies (all inventory)
 - Available tenancies by category (Studio/Ensuite/Non Ensuite)
@@ -159,8 +160,11 @@ Writes to `V0_Comparison_Results` Google Sheet:
 **About Property (2 columns):**
 - Word Count: Amber | UHomes
 
-**Room Types (12 columns):**
+**Room Types (18 columns):**
 - Room Type Count: Amber | UHomes
+- Studio Room Types: Amber | UHomes
+- Ensuite Room Types: Amber | UHomes
+- Non Ensuite Room Types: Amber | UHomes
 - Available Tenancies: Amber | UHomes
 - Total Tenancies: Amber | UHomes
 - Studio Available: Amber | UHomes

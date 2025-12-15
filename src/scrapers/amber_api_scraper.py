@@ -12,6 +12,13 @@ from html.parser import HTMLParser
 import requests
 from src.utils.logger import setup_logger
 
+# Try to import BeautifulSoup for HTML parsing
+try:
+    from bs4 import BeautifulSoup
+    BS4_AVAILABLE = True
+except ImportError:
+    BS4_AVAILABLE = False
+
 
 class LinkExtractor(HTMLParser):
     """Extract links from HTML content"""
@@ -81,6 +88,70 @@ class AmberAPIScraper:
         except requests.exceptions.RequestException as e:
             self.logger.error(f"❌ API request failed: {e}")
             raise Exception(f"Failed to fetch Amber property: {e}")
+
+    def fetch_reviews_data(self, canonical_name: str) -> Dict[str, Any]:
+        """
+        Fetch reviews data for an Amber inventory using the dedicated reviews endpoint.
+        Falls back gracefully if the endpoint is not available.
+        
+        Endpoint (inferred from Amber docs / devtools):
+        https://base.amberstudent.com/api/v0/inventories/{canonical_name}/reviews
+        """
+        reviews_url = f"{self.api_base_url}/{canonical_name}/reviews"
+        self.logger.info(f"Fetching Amber reviews: {canonical_name}")
+
+        try:
+            response = requests.get(reviews_url, timeout=30)
+            if response.status_code != 200:
+                self.logger.warning(f"⚠️ Reviews endpoint returned {response.status_code}, falling back to HTML extraction")
+                return {
+                    "has_reviews": False,
+                    "review_count": 0,
+                    "avg_score": None,
+                    "score_desc": None,
+                    "reviews": []
+                }
+
+            data = response.json() or {}
+
+            # Common Amber pattern: { data: { meta: { count, ... }, resultWithoutMedia: [...], result: [...] } }
+            reviews_container = data.get("data", {}) if isinstance(data, dict) else {}
+            meta = reviews_container.get("meta", {}) if isinstance(reviews_container, dict) else {}
+
+            # Prefer resultWithoutMedia if available (lighter)
+            result_without_media = reviews_container.get("resultWithoutMedia", [])
+            result_full = reviews_container.get("result", [])
+            reviews_list = result_without_media if isinstance(result_without_media, list) and result_without_media else result_full
+            if not isinstance(reviews_list, list):
+                reviews_list = []
+
+            count = meta.get("count")
+            if count is None:
+                count = len(reviews_list)
+
+            reviews_data = {
+                "has_reviews": count > 0,
+                "review_count": count,
+                # Rating is usually available on the main inventory API; we keep it None here
+                # and let the rule-based extractor / higher layers enrich it from inventory data.
+                "avg_score": None,
+                "score_desc": None,
+                "reviews": reviews_list,
+                "meta": meta,
+            }
+
+            self.logger.info(f"✅ Successfully fetched Amber reviews via API: {count} reviews")
+            return reviews_data
+
+        except requests.exceptions.RequestException as e:
+            self.logger.warning(f"⚠️ Could not fetch reviews via API: {e}")
+            return {
+                "has_reviews": False,
+                "review_count": 0,
+                "avg_score": None,
+                "score_desc": None,
+                "reviews": []
+            }
     
     def fetch_room_types(self, canonical_name: str) -> List[Dict[str, Any]]:
         """
@@ -188,6 +259,24 @@ class AmberAPIScraper:
         except Exception as e:
             self.logger.warning(f"Error extracting links from HTML: {e}")
             return []
+
+    def extract_reviews_from_html(self, url: str) -> Dict[str, Any]:
+        """
+        Legacy placeholder for HTML-based review extraction.
+        Currently returns an empty review summary so that callers
+        can safely fall back without breaking the pipeline.
+        
+        NOTE: Proper HTML / browser-based extraction for Amber
+        reviews can be implemented here in the future if needed.
+        """
+        self.logger.warning("HTML review extraction for Amber is not implemented; returning empty reviews.")
+        return {
+            "has_reviews": False,
+            "review_count": 0,
+            "avg_score": None,
+            "score_desc": None,
+            "reviews": []
+        }
     
     def extract_hero_features(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Extract hero section features from API data"""
@@ -368,7 +457,10 @@ class AmberAPIScraper:
         offers = []
         
         # Extract from offers array
-        offers_array = data.get('data', {}).get('offers', [])
+        data_root = data.get('data', {}) if isinstance(data, dict) else {}
+
+        # Old field used earlier: simple offers array
+        offers_array = data_root.get('offers', [])
         for offer in offers_array:
             offers.append({
                 'name': offer.get('name', ''),
@@ -377,9 +469,21 @@ class AmberAPIScraper:
                 'valid_from': offer.get('valid_from'),
                 'valid_to': offer.get('valid_to')
             })
+
+        # NEW: Extract from active_offers (matches what UI shows as "Offers (N)")
+        active_offers = data_root.get('active_offers', [])
+        if isinstance(active_offers, list):
+            for offer in active_offers:
+                offers.append({
+                    'name': offer.get('title') or offer.get('name', ''),
+                    'description': offer.get('description', ''),
+                    'type': offer.get('type', 'general'),
+                    'valid_from': offer.get('start_date') or offer.get('valid_from'),
+                    'valid_to': offer.get('end_date') or offer.get('valid_to')
+                })
         
         # Extract from cro_tags (cashback, amber_sale)
-        meta = data.get('data', {}).get('meta', {})
+        meta = data_root.get('meta', {})
         cro_tags = meta.get('cro_tags', {})
         
         # Cashback offer
@@ -726,7 +830,7 @@ class AmberAPIScraper:
             # Extract canonical name
             canonical_name = self.extract_canonical_name(url)
             
-            # Fetch data from API
+            # Fetch core inventory data from API
             api_data = self.fetch_property_data(canonical_name)
             
             # Convert to markdown
@@ -773,6 +877,17 @@ class AmberAPIScraper:
             
             # Extract property metadata
             property_metadata = self.extract_property_metadata(api_data)
+
+            # Try to extract reviews from dedicated reviews API first
+            reviews_data = self.fetch_reviews_data(canonical_name)
+
+            # Fallback: if no reviews via API, try HTML extraction (legacy behaviour)
+            if not reviews_data.get('has_reviews'):
+                self.logger.info("No reviews from reviews API, falling back to HTML extraction")
+                reviews_data = self.extract_reviews_from_html(url)
+
+            if reviews_data['has_reviews']:
+                self.logger.info(f"✅ Found {reviews_data['review_count']} reviews on page")
             
             # Remove duplicate links
             unique_links = list(set(links))
@@ -780,7 +895,8 @@ class AmberAPIScraper:
             self.logger.info(
                 f"✅ Scraped successfully: {len(markdown)} chars markdown, "
                 f"{len(image_urls)} images, {len(video_urls)} videos, "
-                f"{len(virtual_tour_urls)} virtual tours, {len(unique_links)} links"
+                f"{len(virtual_tour_urls)} virtual tours, {len(unique_links)} links, "
+                f"{reviews_data['review_count']} reviews"
             )
             
             return {
@@ -803,8 +919,10 @@ class AmberAPIScraper:
                     'highlights': property_metadata.get('highlights', []),
                     'tags': property_metadata.get('tags', []),
                     'location_details': property_metadata.get('location', {}),
+                    'reviews': reviews_data,  # Add reviews data
                     'source_url': url
                 },
+                'reviews': reviews_data,  # Also add at top level for easy access
                 'scraper': 'amber_api',
                 'raw_json': api_data  # Store raw JSON for detailed comparison
             }

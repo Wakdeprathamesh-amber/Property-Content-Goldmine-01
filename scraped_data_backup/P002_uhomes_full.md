@@ -121,11 +121,11 @@ Total Units: 1017
 ## Amenities
 
 
+- 24 hours security
+
 - Doorman
 
 - CCTV
-
-- 24 hours security
 
 - Fire system
 
@@ -145,19 +145,15 @@ Total Units: 1017
 
 - Elevator
 
-- Library
-
 - Lobby
 
 - Lounge
 
 - Study Room
 
+- Library
+
 - Gym
-
-- Karaoke Room
-
-- Wine Tasting Room
 
 - Table Football
 
@@ -169,7 +165,9 @@ Total Units: 1017
 
 - Game Room
 
-- Balcony
+- Karaoke Room
+
+- Wine Tasting Room
 
 - Rooftop
 
@@ -177,23 +175,11 @@ Total Units: 1017
 
 - Courtyard
 
+- Balcony
+
 - Wi-Fi
 
 - Heating
-
-- Bed
-
-- Mirror
-
-- Lamp
-
-- Window
-
-- Desk
-
-- Toilet
-
-- Window coverings
 
 - Chairs
 
@@ -230,6 +216,20 @@ Total Units: 1017
 - Attached Bathroom
 
 - Window Coverings
+
+- Bed
+
+- Mirror
+
+- Lamp
+
+- Window
+
+- Desk
+
+- Toilet
+
+- Window coverings
 
 - Freezer
 
@@ -466,16 +466,16 @@ Total Images: 21
 ## Links
 
 
-- https://en.uhomes.com/uk/london/london-metropolitan-university
+- https://en.uhomes.com/uk/london/kings-college-london-kcl
+
+- https://en.uhomes.com/uk/london/cass-business-school
 
 - https://en.uhomes.com/uk/london/queen-mary-university-of-london
 
-- https://en.uhomes.com/uk/london/place/shoreditch
+- https://en.uhomes.com/uk/london/london-metropolitan-university
 
 - https://en.uhomes.com/uk/london/coventry-university-london
 
-- https://en.uhomes.com/uk/london/kings-college-london-kcl
-
 - https://en.uhomes.com/uk/london
 
-- https://en.uhomes.com/uk/london/cass-business-school
+- https://en.uhomes.com/uk/london/place/shoreditch

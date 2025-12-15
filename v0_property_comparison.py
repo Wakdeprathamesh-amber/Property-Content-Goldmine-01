@@ -8,13 +8,85 @@ Shows property-level differences without complex scoring.
 
 import json
 import pandas as pd
+import re
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
 from src.sheets_manager import SheetsManager
 from src.utils.logger import setup_logger
+from src.utils.ai_analyzer import AIAnalyzer
 
 logger = setup_logger("V0Comparison")
+
+
+def normalize_room_type_name(name: str) -> str:
+    """
+    Normalize room type name for comparison
+    - Lowercase
+    - Remove special characters
+    - Normalize whitespace
+    """
+    if not name:
+        return ''
+    normalized = re.sub(r'[^a-z0-9\s]', '', str(name).lower())
+    return ' '.join(normalized.split())
+
+
+def match_tenancy(uhomes_tenancy: Dict, amber_tenancies: List[Dict], price_tolerance: float = 0.05) -> Optional[Dict]:
+    """
+    Match a UHomes tenancy with an Amber tenancy
+    
+    Matching criteria:
+    - Price within tolerance (default ±5%)
+    - Lease dates overlap or are close (±7 days)
+    - Lease duration matches (±2 weeks)
+    
+    Returns: Matched Amber tenancy or None
+    """
+    uhomes_price = uhomes_tenancy.get('rent_amount') or 0
+    uhomes_start = uhomes_tenancy.get('start_date') or uhomes_tenancy.get('available_from')
+    uhomes_end = uhomes_tenancy.get('end_date')
+    uhomes_duration = uhomes_tenancy.get('lease_time') or 0
+    
+    for amber_tenancy in amber_tenancies:
+        amber_price = amber_tenancy.get('rent_amount') or 0
+        
+        # Price matching (within tolerance)
+        if uhomes_price > 0 and amber_price > 0:
+            price_diff = abs(uhomes_price - amber_price) / max(uhomes_price, amber_price)
+            if price_diff > price_tolerance:
+                continue
+        
+        # Date matching (if dates available)
+        if uhomes_start and amber_tenancy.get('start_date'):
+            # Simple date comparison - if dates are close (±7 days), consider it a match
+            # Note: This is a simplified check. For exact matching, parse dates properly
+            try:
+                # Try to match dates (format may vary: DD-MM-YYYY or YYYY-MM-DD)
+                amber_start = amber_tenancy.get('start_date') or amber_tenancy.get('available_from')
+                if amber_start and uhomes_start:
+                    # For now, if dates are provided, check if they're similar strings
+                    # More sophisticated date parsing can be added if needed
+                    if str(amber_start).strip() == str(uhomes_start).strip():
+                        return amber_tenancy
+            except:
+                pass
+        
+        # Duration matching (if duration available)
+        if uhomes_duration > 0:
+            amber_duration = amber_tenancy.get('lease_time') or 0
+            if amber_duration > 0:
+                duration_diff = abs(uhomes_duration - amber_duration)
+                if duration_diff <= 2:  # Within 2 weeks
+                    return amber_tenancy
+        
+        # If price matches and no date/duration mismatch, consider it a match
+        if uhomes_price > 0 and amber_price > 0:
+            price_diff = abs(uhomes_price - amber_price) / max(uhomes_price, amber_price)
+            if price_diff <= price_tolerance:
+                return amber_tenancy
+    
+    return None
 
 
 class V0PropertyComparison:
@@ -29,6 +101,7 @@ class V0PropertyComparison:
     
     def __init__(self):
         self.sheets = SheetsManager()
+        self.ai_analyzer = AIAnalyzer(sheets_manager=self.sheets)
         logger.info("✅ V0 Property Comparison initialized")
     
     def compare_property(self, property_id: str) -> Dict[str, Any]:
@@ -73,27 +146,37 @@ class V0PropertyComparison:
                 'sections': {}
             }
             
-            # Compare each section
+            # Compare each section (excluding Nearby Properties and University Links)
+            # Payment and Cancellation are combined into one section with AI analysis
             section_names = [
                 'Hero & Media',
                 'Offers',
                 'About Property',
                 'Room Types',
                 'Amenities',
-                'Payment',
-                'Cancellation',
+                'Payment & Cancellation',  # Combined section
                 'FAQs',
-                'Nearby Properties',
-                'University Links'
+                'Reviews'
             ]
             
             for section_name in section_names:
-                amber_section = amber_content[amber_content['Section_Name'] == section_name]
-                uhomes_section = uhomes_content[uhomes_content['Section_Name'] == section_name]
-                
-                section_comparison = self._compare_section(
-                    section_name, amber_section, uhomes_section
-                )
+                if section_name == 'Payment & Cancellation':
+                    # Handle combined Payment & Cancellation section with AI
+                    amber_payment = amber_content[amber_content['Section_Name'] == 'Payment']
+                    uhomes_payment = uhomes_content[uhomes_content['Section_Name'] == 'Payment']
+                    amber_cancellation = amber_content[amber_content['Section_Name'] == 'Cancellation']
+                    uhomes_cancellation = uhomes_content[uhomes_content['Section_Name'] == 'Cancellation']
+                    
+                    section_comparison = self._compare_payment_cancellation_combined(
+                        amber_payment, uhomes_payment, amber_cancellation, uhomes_cancellation
+                    )
+                else:
+                    amber_section = amber_content[amber_content['Section_Name'] == section_name]
+                    uhomes_section = uhomes_content[uhomes_content['Section_Name'] == section_name]
+                    
+                    section_comparison = self._compare_section(
+                        section_name, amber_section, uhomes_section
+                    )
                 comparison['sections'][section_name] = section_comparison
             
             # Calculate summary metrics
@@ -191,6 +274,44 @@ class V0PropertyComparison:
                     comparison['uhomes_better_count'] += 1
         
         elif section_name == 'Room Types':
+            # Extract room types lists
+            amber_room_types = amber_data.get('room_types', [])
+            uhomes_room_types = uhomes_data.get('room_types', [])
+            
+            # Normalize room type names for matching
+            amber_room_type_names = {normalize_room_type_name(rt.get('name', '')): rt for rt in amber_room_types if rt.get('name')}
+            uhomes_room_type_names = {normalize_room_type_name(rt.get('name', '')): rt for rt in uhomes_room_types if rt.get('name')}
+            
+            # Find room types only in UHomes
+            only_uhomes_room_types = []
+            for norm_name, rt in uhomes_room_type_names.items():
+                if norm_name not in amber_room_type_names:
+                    only_uhomes_room_types.append(rt.get('name', ''))
+            
+            # Find tenancies only in UHomes (for room types that exist in both)
+            only_uhomes_tenancies = []
+            for norm_name, uhomes_rt in uhomes_room_type_names.items():
+                if norm_name in amber_room_type_names:
+                    # Room type exists in both - compare tenancies
+                    amber_rt = amber_room_type_names[norm_name]
+                    amber_tenancies = amber_rt.get('tenancies', [])
+                    uhomes_tenancies = uhomes_rt.get('tenancies', [])
+                    
+                    for uhomes_tenancy in uhomes_tenancies:
+                        matched = match_tenancy(uhomes_tenancy, amber_tenancies)
+                        if not matched:
+                            # This tenancy is only in UHomes
+                            tenancy_info = {
+                                'room_type': uhomes_rt.get('name', ''),
+                                'price': uhomes_tenancy.get('rent_amount'),
+                                'currency': uhomes_tenancy.get('rent_currency', 'GBP'),
+                                'start_date': uhomes_tenancy.get('start_date') or uhomes_tenancy.get('available_from'),
+                                'end_date': uhomes_tenancy.get('end_date'),
+                                'duration': uhomes_tenancy.get('lease_time'),
+                                'available': uhomes_tenancy.get('is_available', False) or uhomes_tenancy.get('booking_status', 0) == 1
+                            }
+                            only_uhomes_tenancies.append(tenancy_info)
+            
             comparison['amber'] = {
                 'has_content': amber_data.get('has_content', False),
                 'room_type_count': amber_data.get('room_type_count', 0),
@@ -200,7 +321,8 @@ class V0PropertyComparison:
                 'category_tenancy_counts': amber_data.get('category_tenancy_counts', {}),
                 'category_available_tenancy_counts': amber_data.get('category_available_tenancy_counts', {}),  # NEW: Available by category
                 'total_room_images': amber_data.get('total_room_images', 0),
-                'total_room_videos': amber_data.get('total_room_videos', 0)
+                'total_room_videos': amber_data.get('total_room_videos', 0),
+                'room_types': amber_room_types  # Store full list for comparison
             }
             comparison['uhomes'] = {
                 'has_content': uhomes_data.get('has_content', False),
@@ -211,7 +333,10 @@ class V0PropertyComparison:
                 'category_tenancy_counts': uhomes_data.get('category_tenancy_counts', {}),
                 'category_available_tenancy_counts': uhomes_data.get('category_available_tenancy_counts', {}),  # NEW: Available by category
                 'total_room_images': uhomes_data.get('total_room_images', 0),
-                'total_room_videos': uhomes_data.get('total_room_videos', 0)
+                'total_room_videos': uhomes_data.get('total_room_videos', 0),
+                'room_types': uhomes_room_types,  # Store full list for comparison
+                'only_uhomes_room_types': only_uhomes_room_types,  # Room types only in UHomes
+                'only_uhomes_tenancies': only_uhomes_tenancies  # Tenancies only in UHomes (for matching room types)
             }
             
             # Find differences and track improvement needed
@@ -289,18 +414,21 @@ class V0PropertyComparison:
         
         elif section_name == 'Amenities':
             # Only use property-level amenities (what's shown on website)
+            amber_amenities = amber_data.get('amenities', []) or []
+            uhomes_amenities = uhomes_data.get('amenities', []) or []
+
             comparison['amber'] = {
                 'has_content': amber_data.get('has_content', False),
-                'amenity_count': amber_data.get('amenity_count', 0),
-                'amenities': amber_data.get('amenities', [])
+                'amenity_count': amber_data.get('amenity_count', len(amber_amenities)),
+                'amenities': amber_amenities
             }
             comparison['uhomes'] = {
                 'has_content': uhomes_data.get('has_content', False),
-                'amenity_count': uhomes_data.get('amenity_count', 0),
-                'amenities': uhomes_data.get('amenities', [])
+                'amenity_count': uhomes_data.get('amenity_count', len(uhomes_amenities)),
+                'amenities': uhomes_amenities
             }
             
-            # Find differences using property-level amenities only
+            # Simple rule-based count comparison (kept as-is)
             if comparison['amber']['amenity_count'] != comparison['uhomes']['amenity_count']:
                 comparison['differences'].append(
                     f"Amenities: Amber has {comparison['amber']['amenity_count']}, "
@@ -310,88 +438,43 @@ class V0PropertyComparison:
                     comparison['improvement_needed'].append('Amenity Count')
                     comparison['uhomes_better_count'] += 1
             
-            # Find unique amenities using property-level amenities (normalized matching)
-            def normalize_amenity(amenity):
-                """Normalize amenity name for comparison"""
+            # Use AI to find semantic overlaps and unique amenities
+            ai_amenity_analysis = self.ai_analyzer.analyze_amenity_gaps(
+                amber_amenities=amber_amenities,
+                uhomes_amenities=uhomes_amenities
+            )
+
+            uhomes_unique = ai_amenity_analysis.get('uhomes_unique', []) or []
+
+            # If AI returns nothing but we have data, fall back to normalized rule-based unique detection
+            if not uhomes_unique and (amber_amenities or uhomes_amenities):
                 import re
-                if not amenity:
-                    return ''
-                normalized = re.sub(r'[^a-z0-9\s]', '', str(amenity).lower())
-                return ' '.join(normalized.split())
-            
-            # Use property-level amenities for unique classification
-            amber_amenities = comparison['amber']['amenities']
-            uhomes_amenities = comparison['uhomes']['amenities']
-            
-            amber_norm = {normalize_amenity(a): a for a in amber_amenities if a and str(a).strip()}
-            uhomes_norm = {normalize_amenity(u): u for u in uhomes_amenities if u and str(u).strip()}
-            
-            amber_keys = set(amber_norm.keys())
-            uhomes_keys = set(uhomes_norm.keys())
-            
-            # Classify unique amenities (only what's in UHomes but not in Amber)
-            only_uhomes_keys = uhomes_keys - amber_keys
-            
-            # Store list for sheet output (only unique to UHomes)
-            comparison['uhomes']['only_uhomes_amenities'] = sorted([uhomes_norm[k] for k in only_uhomes_keys])
-            comparison['only_uhomes_count'] = len(only_uhomes_keys)
-            
-            if only_uhomes_keys:
+
+                def normalize_amenity(amenity):
+                    """Normalize amenity name for comparison (fallback)"""
+                    if not amenity:
+                        return ''
+                    normalized = re.sub(r'[^a-z0-9\s]', '', str(amenity).lower())
+                    return ' '.join(normalized.split())
+
+                amber_norm = {normalize_amenity(a): a for a in amber_amenities if a and str(a).strip()}
+                uhomes_norm = {normalize_amenity(u): u for u in uhomes_amenities if u and str(u).strip()}
+
+                amber_keys = set(amber_norm.keys())
+                uhomes_keys = set(uhomes_norm.keys())
+                only_uhomes_keys = uhomes_keys - amber_keys
+                uhomes_unique = sorted([uhomes_norm[k] for k in only_uhomes_keys])
+
+            # Store list for sheet output (only unique to UHomes, AI-first, fallback to rule-based)
+            comparison['uhomes']['only_uhomes_amenities'] = sorted(uhomes_unique)
+            comparison['only_uhomes_count'] = len(uhomes_unique)
+
+            if uhomes_unique:
                 comparison['differences'].append(
                     f"Only in UHomes: {', '.join(list(comparison['uhomes']['only_uhomes_amenities'])[:5])}"
                 )
-                if len(only_uhomes_keys) > 0:
-                    comparison['improvement_needed'].append(f'Unique Amenities ({len(only_uhomes_keys)} more)')
-                    comparison['uhomes_better_count'] += 1
-        
-        elif section_name == 'Payment':
-            comparison['amber'] = {
-                'has_content': amber_data.get('has_content', False),
-                'installment_options': amber_data.get('installment_options', []),
-                'payment_methods': amber_data.get('payment_methods', []),
-                'guarantor_required': amber_data.get('guarantor_required', False),
-                'has_deposit_info': amber_data.get('has_deposit_info', False),
-                'has_holding_fee': amber_data.get('has_holding_fee', False),
-                'payment_policy_count': amber_data.get('payment_policy_count', 0)
-            }
-            comparison['uhomes'] = {
-                'has_content': uhomes_data.get('has_content', False),
-                'installment_options': uhomes_data.get('installment_options', []),
-                'payment_methods': uhomes_data.get('payment_methods', []),
-                'guarantor_required': uhomes_data.get('guarantor_required', False),
-                'has_deposit_info': uhomes_data.get('has_deposit_info', False),
-                'has_holding_fee': uhomes_data.get('has_holding_fee', False),
-                'payment_policy_count': uhomes_data.get('payment_policy_count', 0)
-            }
-            
-            # Find differences and track improvement needed
-            amber_installments = len(comparison['amber']['installment_options']) if isinstance(comparison['amber']['installment_options'], list) else 0
-            uhomes_installments = len(comparison['uhomes']['installment_options']) if isinstance(comparison['uhomes']['installment_options'], list) else 0
-            
-            if comparison['amber']['installment_options'] != comparison['uhomes']['installment_options']:
-                comparison['differences'].append(
-                    f"Installments: Amber {comparison['amber']['installment_options']}, "
-                    f"UHomes {comparison['uhomes']['installment_options']}"
-                )
-                if uhomes_installments > amber_installments:
-                    comparison['improvement_needed'].append('Installment Options')
-                    comparison['uhomes_better_count'] += 1
-            
-            amber_methods = len(comparison['amber']['payment_methods']) if isinstance(comparison['amber']['payment_methods'], list) else 0
-            uhomes_methods = len(comparison['uhomes']['payment_methods']) if isinstance(comparison['uhomes']['payment_methods'], list) else 0
-            if uhomes_methods > amber_methods:
-                comparison['improvement_needed'].append('Payment Methods')
+                comparison['improvement_needed'].append(f'Unique Amenities ({len(uhomes_unique)} more)')
                 comparison['uhomes_better_count'] += 1
-            
-            if comparison['amber']['guarantor_required'] != comparison['uhomes']['guarantor_required']:
-                comparison['differences'].append(
-                    f"Guarantor: Amber {'required' if comparison['amber']['guarantor_required'] else 'not required'}, "
-                    f"UHomes {'required' if comparison['uhomes']['guarantor_required'] else 'not required'}"
-                )
-                # If UHomes doesn't require guarantor but Amber does, that's better for UHomes
-                if not comparison['uhomes']['guarantor_required'] and comparison['amber']['guarantor_required']:
-                    comparison['improvement_needed'].append('Guarantor Not Required')
-                    comparison['uhomes_better_count'] += 1
         
         elif section_name == 'Offers':
             comparison['amber'] = {
@@ -415,6 +498,24 @@ class V0PropertyComparison:
                     comparison['uhomes_better_count'] += 1
         
         elif section_name == 'About Property':
+            # Get content for AI analysis
+            amber_content = amber_data.get('content', '')
+            uhomes_content = uhomes_data.get('content', '')
+            amber_all_desc = amber_data.get('all_descriptions', {})
+            uhomes_all_desc = uhomes_data.get('all_descriptions', {})
+            amber_highlights = amber_data.get('highlights', [])
+            uhomes_highlights = uhomes_data.get('highlights', [])
+            
+            # Use AI to analyze content differences
+            ai_analysis = self.ai_analyzer.analyze_about_property(
+                amber_content, 
+                uhomes_content,
+                amber_all_desc,
+                uhomes_all_desc,
+                amber_highlights,
+                uhomes_highlights
+            )
+            
             comparison['amber'] = {
                 'has_content': amber_data.get('has_content', False),
                 'word_count': amber_data.get('word_count', 0)
@@ -423,6 +524,7 @@ class V0PropertyComparison:
                 'has_content': uhomes_data.get('has_content', False),
                 'word_count': uhomes_data.get('word_count', 0)
             }
+            comparison['ai_analysis'] = ai_analysis
             
             if comparison['amber']['word_count'] != comparison['uhomes']['word_count']:
                 diff = abs(comparison['amber']['word_count'] - comparison['uhomes']['word_count'])
@@ -433,45 +535,32 @@ class V0PropertyComparison:
                 if comparison['uhomes']['word_count'] > comparison['amber']['word_count']:
                     comparison['improvement_needed'].append('Word Count')
                     comparison['uhomes_better_count'] += 1
-        
-        elif section_name == 'Cancellation':
-            comparison['amber'] = {
-                'has_content': amber_data.get('has_cancellation_policy', False),
-                'policy_count': amber_data.get('detail_count', 0),
-                'has_cooling_off': amber_data.get('has_cooling_off', False),
-                'has_no_visa_no_pay': amber_data.get('has_no_visa_no_pay', False)
-            }
-            comparison['uhomes'] = {
-                'has_content': uhomes_data.get('has_cancellation_policy', False),
-                'policy_count': uhomes_data.get('detail_count', 0),
-                'has_cooling_off': uhomes_data.get('has_cooling_off', False),
-                'has_no_visa_no_pay': uhomes_data.get('has_no_visa_no_pay', False)
-            }
             
-            if comparison['amber']['has_content'] != comparison['uhomes']['has_content']:
-                comparison['differences'].append(
-                    f"Cancellation Policy: Amber {'has' if comparison['amber']['has_content'] else 'does not have'}, "
-                    f"UHomes {'has' if comparison['uhomes']['has_content'] else 'does not have'}"
-                )
-                if comparison['uhomes']['has_content'] and not comparison['amber']['has_content']:
-                    comparison['improvement_needed'].append('Cancellation Policy')
-                    comparison['uhomes_better_count'] += 1
-            
-            if comparison['amber']['policy_count'] != comparison['uhomes']['policy_count']:
-                if comparison['uhomes']['policy_count'] > comparison['amber']['policy_count']:
-                    comparison['improvement_needed'].append('Policy Count')
-                    comparison['uhomes_better_count'] += 1
+            # Add AI-identified improvements to uhomes_better_count
+            if ai_analysis.get('improvement_needed'):
+                comparison['uhomes_better_count'] += len(ai_analysis['improvement_needed'])
         
         elif section_name == 'FAQs':
+            # Get FAQ lists for AI analysis
+            amber_faqs = amber_data.get('faqs', [])
+            uhomes_faqs = uhomes_data.get('faqs', [])
+            
+            # Use AI to identify missing FAQs
+            ai_analysis = self.ai_analyzer.analyze_faq_gaps(amber_faqs, uhomes_faqs)
+            
             comparison['amber'] = {
                 'has_content': amber_data.get('has_content', False),
-                'faq_count': amber_data.get('faq_count', 0)
+                'faq_count': amber_data.get('faq_count', 0),
+                'faqs': amber_faqs
             }
             comparison['uhomes'] = {
                 'has_content': uhomes_data.get('has_content', False),
-                'faq_count': uhomes_data.get('faq_count', 0)
+                'faq_count': uhomes_data.get('faq_count', 0),
+                'faqs': uhomes_faqs,
+                'missing_faqs_in_amber': ai_analysis.get('missing_faqs', [])
             }
             
+            # Rule-based count comparison
             if comparison['amber']['faq_count'] != comparison['uhomes']['faq_count']:
                 comparison['differences'].append(
                     f"FAQs: Amber has {comparison['amber']['faq_count']}, "
@@ -480,44 +569,130 @@ class V0PropertyComparison:
                 if comparison['uhomes']['faq_count'] > comparison['amber']['faq_count']:
                     comparison['improvement_needed'].append('FAQ Count')
                     comparison['uhomes_better_count'] += 1
+            
+            # AI-based gap analysis
+            missing_faqs = ai_analysis.get('missing_faqs', [])
+            if missing_faqs:
+                comparison['differences'].append(
+                    f"Missing FAQs in Amber: {len(missing_faqs)} FAQs"
+                )
+                comparison['improvement_needed'].append(f'Missing FAQs ({len(missing_faqs)} FAQs)')
+                comparison['uhomes_better_count'] += 1
+            
+            comparison['ai_analysis'] = {
+                'missing_faqs': missing_faqs,
+                'unique_topics': ai_analysis.get('unique_topics', [])
+            }
         
-        elif section_name == 'Nearby Properties':
+        elif section_name == 'Reviews':
             comparison['amber'] = {
-                'has_content': amber_data.get('has_content', False),
-                'property_count': amber_data.get('property_count', 0)
+                'has_content': amber_data.get('has_reviews', False),
+                'review_count': amber_data.get('review_count', 0)
             }
             comparison['uhomes'] = {
-                'has_content': uhomes_data.get('has_content', False),
-                'property_count': uhomes_data.get('property_count', 0)
+                'has_content': uhomes_data.get('has_reviews', False),
+                'review_count': uhomes_data.get('review_count', 0)
             }
             
-            if comparison['amber']['property_count'] != comparison['uhomes']['property_count']:
+            if comparison['amber']['review_count'] != comparison['uhomes']['review_count']:
                 comparison['differences'].append(
-                    f"Nearby Properties: Amber has {comparison['amber']['property_count']}, "
-                    f"UHomes has {comparison['uhomes']['property_count']}"
+                    f"Reviews: Amber has {comparison['amber']['review_count']}, "
+                    f"UHomes has {comparison['uhomes']['review_count']}"
                 )
-                if comparison['uhomes']['property_count'] > comparison['amber']['property_count']:
-                    comparison['improvement_needed'].append('Nearby Properties')
+                if comparison['uhomes']['review_count'] > comparison['amber']['review_count']:
+                    comparison['improvement_needed'].append('Review Count')
                     comparison['uhomes_better_count'] += 1
         
-        elif section_name == 'University Links':
-            comparison['amber'] = {
-                'has_content': amber_data.get('has_content', False),
-                'university_count': amber_data.get('university_count', 0)
-            }
-            comparison['uhomes'] = {
-                'has_content': uhomes_data.get('has_content', False),
-                'university_count': uhomes_data.get('university_count', 0)
-            }
+        return comparison
+    
+    def _compare_payment_cancellation_combined(
+        self,
+        amber_payment: pd.DataFrame,
+        uhomes_payment: pd.DataFrame,
+        amber_cancellation: pd.DataFrame,
+        uhomes_cancellation: pd.DataFrame
+    ) -> Dict[str, Any]:
+        """
+        Compare Payment & Cancellation sections combined using AI analysis
+        
+        Args:
+            amber_payment: Amber payment section DataFrame
+            uhomes_payment: UHomes payment section DataFrame
+            amber_cancellation: Amber cancellation section DataFrame
+            uhomes_cancellation: UHomes cancellation section DataFrame
             
-            if comparison['amber']['university_count'] != comparison['uhomes']['university_count']:
-                comparison['differences'].append(
-                    f"University Links: Amber has {comparison['amber']['university_count']}, "
-                    f"UHomes has {comparison['uhomes']['university_count']}"
-                )
-                if comparison['uhomes']['university_count'] > comparison['amber']['university_count']:
-                    comparison['improvement_needed'].append('University Links')
-                    comparison['uhomes_better_count'] += 1
+        Returns:
+            Comparison dictionary with AI analysis
+        """
+        # Extract data from DataFrames
+        amber_payment_data = {}
+        uhomes_payment_data = {}
+        amber_cancellation_data = {}
+        uhomes_cancellation_data = {}
+        
+        if len(amber_payment) > 0:
+            amber_json = amber_payment.iloc[0].get('Content_JSON', '{}')
+            try:
+                amber_payment_data = json.loads(amber_json) if amber_json else {}
+            except:
+                amber_payment_data = {}
+        
+        if len(uhomes_payment) > 0:
+            uhomes_json = uhomes_payment.iloc[0].get('Content_JSON', '{}')
+            try:
+                uhomes_payment_data = json.loads(uhomes_json) if uhomes_json else {}
+            except:
+                uhomes_payment_data = {}
+        
+        if len(amber_cancellation) > 0:
+            amber_json = amber_cancellation.iloc[0].get('Content_JSON', '{}')
+            try:
+                amber_cancellation_data = json.loads(amber_json) if amber_json else {}
+            except:
+                amber_cancellation_data = {}
+        
+        if len(uhomes_cancellation) > 0:
+            uhomes_json = uhomes_cancellation.iloc[0].get('Content_JSON', '{}')
+            try:
+                uhomes_cancellation_data = json.loads(uhomes_json) if uhomes_json else {}
+            except:
+                uhomes_cancellation_data = {}
+        
+        # Use AI to analyze payment & cancellation
+        ai_analysis = self.ai_analyzer.analyze_payment_cancellation(
+            amber_payment_data,
+            uhomes_payment_data,
+            amber_cancellation_data,
+            uhomes_cancellation_data
+        )
+        
+        comparison = {
+            'section': 'Payment & Cancellation',
+            'amber': {
+                'has_content': amber_payment_data.get('has_content', False) or amber_cancellation_data.get('has_cancellation_policy', False)
+            },
+            'uhomes': {
+                'has_content': uhomes_payment_data.get('has_content', False) or uhomes_cancellation_data.get('has_cancellation_policy', False)
+            },
+            'differences': [],
+            'improvement_needed': ai_analysis.get('improvement_needed', []),
+            'uhomes_better_count': len(ai_analysis.get('improvement_needed', [])),
+            'ai_analysis': {
+                'uhomes_only': ai_analysis.get('uhomes_only', []),
+                'improvement_needed': ai_analysis.get('improvement_needed', []),
+                'summary': ai_analysis.get('summary', '')
+            }
+        }
+        
+        # Add differences from AI analysis
+        if ai_analysis.get('uhomes_only'):
+            comparison['differences'].append(
+                f"UHomes only features: {len(ai_analysis['uhomes_only'])} items"
+            )
+        if ai_analysis.get('improvement_needed'):
+            comparison['differences'].extend([
+                f"Improvement: {item}" for item in ai_analysis['improvement_needed'][:5]
+            ])
         
         return comparison
     
@@ -562,7 +737,7 @@ class V0PropertyComparison:
         merge_ranges.append({
             'section': 'Hero & Media',
             'start_col': section_start + 1,  # 1-indexed for Sheets API
-            'end_col': current_col,
+            'end_col': current_col,  # current_col is already at the next position (0-indexed)
             'row': 1
         })
         row1.extend(['Hero & Media'] * (current_col - section_start))
@@ -599,6 +774,10 @@ class V0PropertyComparison:
             'row': 2
         })
         current_col += 2
+        # AI Analysis column
+        row2.append('AI Analysis')
+        row3.append('(JSON)')
+        current_col += 1
         merge_ranges.append({
             'section': 'About Property',
             'start_col': section_start + 1,
@@ -609,7 +788,17 @@ class V0PropertyComparison:
         
         # Room Types section
         section_start = current_col
-        subsections = ['Room Type Count', 'Available Tenancies', 'Total Tenancies', 'Studio Available', 'Ensuite Available', 'Non Ensuite Available']
+        subsections = [
+            'Room Type Count',
+            'Studio Room Types',
+            'Ensuite Room Types',
+            'Non Ensuite Room Types',
+            'Available Tenancies',
+            'Total Tenancies',
+            'Studio Available',
+            'Ensuite Available',
+            'Non Ensuite Available'
+        ]
         for sub in subsections:
             sub_start = current_col
             row2.extend([sub, ''])
@@ -621,6 +810,17 @@ class V0PropertyComparison:
                 'row': 2
             })
             current_col += 2
+        
+        # Room types only in UHomes (single column)
+        row2.append('Room Types Only in UHomes')
+        row3.append('(JSON List)')
+        current_col += 1
+        
+        # Tenancies only in UHomes (single column)
+        row2.append('Tenancies Only in UHomes')
+        row3.append('(JSON List)')
+        current_col += 1
+        
         merge_ranges.append({
             'section': 'Room Types',
             'start_col': section_start + 1,
@@ -658,71 +858,48 @@ class V0PropertyComparison:
         })
         row1.extend(['Amenities'] * (current_col - section_start))
         
-        # Payment section
+            # Payment & Cancellation section (combined, AI analysis only)
         section_start = current_col
-        subsections = ['Installment Options', 'Payment Methods', 'Guarantor Required']
-        for sub in subsections:
-            sub_start = current_col
-            row2.extend([sub, ''])
-            row3.extend(['Amber', 'UHomes'])
-            row2_merge_ranges.append({
-                'subsection': sub,
-                'start_col': sub_start + 1,
-                'end_col': sub_start + 2,
-                'row': 2
-            })
-            current_col += 2
+        # AI Analysis Summary (single column)
+        row2.append('AI Analysis')
+        row3.append('(JSON)')
+        current_col += 1
+        # Single column section - no merge needed, but add to merge_ranges for tracking
         merge_ranges.append({
-            'section': 'Payment',
-            'start_col': section_start + 1,
-            'end_col': current_col,
-            'row': 1
+            'section': 'Payment/Cancellation',
+            'start_col': section_start + 1,  # 1-indexed
+            'end_col': section_start + 1,  # Same as start for single column (1-indexed)
+            'row': 1,
+            'single_column': True  # Flag to skip merging
         })
-        row1.extend(['Payment'] * (current_col - section_start))
-        
-        # Cancellation section
-        section_start = current_col
-        subsections = ['Has Policy', 'Policy Count']
-        for sub in subsections:
-            sub_start = current_col
-            row2.extend([sub, ''])
-            row3.extend(['Amber', 'UHomes'])
-            row2_merge_ranges.append({
-                'subsection': sub,
-                'start_col': sub_start + 1,
-                'end_col': sub_start + 2,
-                'row': 2
-            })
-            current_col += 2
-        merge_ranges.append({
-            'section': 'Cancellation',
-            'start_col': section_start + 1,
-            'end_col': current_col,
-            'row': 1
-        })
-        row1.extend(['Cancellation'] * (current_col - section_start))
+        row1.append('Payment/Cancellation')  # Single column, no need to repeat
         
         # FAQs section
         section_start = current_col
-        sub_start = current_col
-        row2.extend(['Count', ''])
+        # Sub-headers: Count (Amber/UHomes), Missing FAQs (AI)
+        row2.extend(['Count', ''])  # Count spans 2 columns (Amber/UHomes)
         row3.extend(['Amber', 'UHomes'])
         row2_merge_ranges.append({
             'subsection': 'Count',
-            'start_col': sub_start + 1,
-            'end_col': sub_start + 2,
+            'start_col': section_start + 1,  # 1-indexed
+            'end_col': section_start + 2,  # 1-indexed
             'row': 2
         })
         current_col += 2
+        row2.append('Missing FAQs (AI)')
+        row3.append('(JSON List)')
+        current_col += 1
+        # Section spans from section_start to current_col-1 (0-indexed)
+        # In 1-indexed: from section_start+1 to current_col
         merge_ranges.append({
             'section': 'FAQs',
-            'start_col': section_start + 1,
-            'end_col': current_col,
+            'start_col': section_start + 1,  # 1-indexed: first column of FAQs
+            'end_col': current_col,  # 1-indexed: current_col in 0-indexed is current_col+1 in 1-indexed, but we want current_col-1+1=current_col
             'row': 1
         })
         row1.extend(['FAQs'] * (current_col - section_start))
         
-        # Nearby Properties section
+        # Reviews section
         section_start = current_col
         sub_start = current_col
         row2.extend(['Count', ''])
@@ -735,32 +912,12 @@ class V0PropertyComparison:
         })
         current_col += 2
         merge_ranges.append({
-            'section': 'Nearby Properties',
+            'section': 'Reviews',
             'start_col': section_start + 1,
             'end_col': current_col,
             'row': 1
         })
-        row1.extend(['Nearby Properties'] * (current_col - section_start))
-        
-        # University Links section
-        section_start = current_col
-        sub_start = current_col
-        row2.extend(['Count', ''])
-        row3.extend(['Amber', 'UHomes'])
-        row2_merge_ranges.append({
-            'subsection': 'Count',
-            'start_col': sub_start + 1,
-            'end_col': sub_start + 2,
-            'row': 2
-        })
-        current_col += 2
-        merge_ranges.append({
-            'section': 'University Links',
-            'start_col': section_start + 1,
-            'end_col': current_col,
-            'row': 1
-        })
-        row1.extend(['University Links'] * (current_col - section_start))
+        row1.extend(['Reviews'] * (current_col - section_start))
         
         # Total Improvement Areas (single column, spans all 3 rows)
         row1.append('Total Improvement Areas')
@@ -799,6 +956,19 @@ class V0PropertyComparison:
         def get_list_length(section_name: str, key: str, platform: str):
             value = get_section_value(section_name, key, platform, [])
             return len(value) if isinstance(value, list) else 0
+
+        def get_category_count(category: str, platform: str) -> int:
+            """Safe getter for category-wise room type counts"""
+            counts = get_section_value('Room Types', 'category_counts', platform, {})
+            return counts.get(category, 0) if isinstance(counts, dict) else 0
+
+        def get_category_available_tenancies(category: str, platform: str) -> int:
+            """Safe getter for category-wise available tenancies with fallback"""
+            available_counts = get_section_value('Room Types', 'category_available_tenancy_counts', platform, {})
+            if isinstance(available_counts, dict):
+                return available_counts.get(category, 0)
+            tenancy_counts = get_section_value('Room Types', 'category_tenancy_counts', platform, {})
+            return tenancy_counts.get(category, 0) if isinstance(tenancy_counts, dict) else 0
         
         # Calculate total improvement areas
         total_improvement = sum(
@@ -828,9 +998,18 @@ class V0PropertyComparison:
             # About Property
             get_section_value('About Property', 'word_count', 'amber', 0),
             get_section_value('About Property', 'word_count', 'uhomes', 0),
+            # About Property AI Analysis
+            json.dumps(sections.get('About Property', {}).get('ai_analysis', {}), ensure_ascii=False),
             # Room Types
             get_section_value('Room Types', 'room_type_count', 'amber', 0),
             get_section_value('Room Types', 'room_type_count', 'uhomes', 0),
+            # Category-wise room type counts
+            get_category_count('Studio', 'amber'),
+            get_category_count('Studio', 'uhomes'),
+            get_category_count('Ensuite', 'amber'),
+            get_category_count('Ensuite', 'uhomes'),
+            get_category_count('Non Ensuite', 'amber'),
+            get_category_count('Non Ensuite', 'uhomes'),
             # Available tenancies (matches website display)
             get_section_value('Room Types', 'total_available_tenancies', 'amber', 0) if get_section_value('Room Types', 'total_available_tenancies', 'amber', None) is not None else get_section_value('Room Types', 'total_tenancies', 'amber', 0),
             get_section_value('Room Types', 'total_available_tenancies', 'uhomes', 0) if get_section_value('Room Types', 'total_available_tenancies', 'uhomes', None) is not None else get_section_value('Room Types', 'total_tenancies', 'uhomes', 0),
@@ -838,12 +1017,16 @@ class V0PropertyComparison:
             get_section_value('Room Types', 'total_tenancies', 'amber', 0),
             get_section_value('Room Types', 'total_tenancies', 'uhomes', 0),
             # Available tenancy counts per category (matches website)
-            get_section_value('Room Types', 'category_available_tenancy_counts', 'amber', {}).get('Studio', 0) if isinstance(get_section_value('Room Types', 'category_available_tenancy_counts', 'amber', {}), dict) else (get_section_value('Room Types', 'category_tenancy_counts', 'amber', {}).get('Studio', 0) if isinstance(get_section_value('Room Types', 'category_tenancy_counts', 'amber', {}), dict) else 0),
-            get_section_value('Room Types', 'category_available_tenancy_counts', 'uhomes', {}).get('Studio', 0) if isinstance(get_section_value('Room Types', 'category_available_tenancy_counts', 'uhomes', {}), dict) else (get_section_value('Room Types', 'category_tenancy_counts', 'uhomes', {}).get('Studio', 0) if isinstance(get_section_value('Room Types', 'category_tenancy_counts', 'uhomes', {}), dict) else 0),
-            get_section_value('Room Types', 'category_available_tenancy_counts', 'amber', {}).get('Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_available_tenancy_counts', 'amber', {}), dict) else (get_section_value('Room Types', 'category_tenancy_counts', 'amber', {}).get('Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_tenancy_counts', 'amber', {}), dict) else 0),
-            get_section_value('Room Types', 'category_available_tenancy_counts', 'uhomes', {}).get('Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_available_tenancy_counts', 'uhomes', {}), dict) else (get_section_value('Room Types', 'category_tenancy_counts', 'uhomes', {}).get('Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_tenancy_counts', 'uhomes', {}), dict) else 0),
-            get_section_value('Room Types', 'category_available_tenancy_counts', 'amber', {}).get('Non Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_available_tenancy_counts', 'amber', {}), dict) else (get_section_value('Room Types', 'category_tenancy_counts', 'amber', {}).get('Non Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_tenancy_counts', 'amber', {}), dict) else 0),
-            get_section_value('Room Types', 'category_available_tenancy_counts', 'uhomes', {}).get('Non Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_available_tenancy_counts', 'uhomes', {}), dict) else (get_section_value('Room Types', 'category_tenancy_counts', 'uhomes', {}).get('Non Ensuite', 0) if isinstance(get_section_value('Room Types', 'category_tenancy_counts', 'uhomes', {}), dict) else 0),
+            get_category_available_tenancies('Studio', 'amber'),
+            get_category_available_tenancies('Studio', 'uhomes'),
+            get_category_available_tenancies('Ensuite', 'amber'),
+            get_category_available_tenancies('Ensuite', 'uhomes'),
+            get_category_available_tenancies('Non Ensuite', 'amber'),
+            get_category_available_tenancies('Non Ensuite', 'uhomes'),
+            # Room types only in UHomes (JSON list)
+            json.dumps(sections.get('Room Types', {}).get('uhomes', {}).get('only_uhomes_room_types', []), ensure_ascii=False),
+            # Tenancies only in UHomes (JSON list)
+            json.dumps(sections.get('Room Types', {}).get('uhomes', {}).get('only_uhomes_tenancies', []), ensure_ascii=False),
             # Amenities (property-level only)
             get_section_value('Amenities', 'amenity_count', 'amber', 0),
             get_section_value('Amenities', 'amenity_count', 'uhomes', 0),
@@ -851,27 +1034,16 @@ class V0PropertyComparison:
             sections.get('Amenities', {}).get('only_uhomes_count', 0),
             # Only in UHomes (JSON list)
             json.dumps(sections.get('Amenities', {}).get('uhomes', {}).get('only_uhomes_amenities', [])),
-            # Payment
-            get_list_length('Payment', 'installment_options', 'amber'),
-            get_list_length('Payment', 'installment_options', 'uhomes'),
-            get_list_length('Payment', 'payment_methods', 'amber'),
-            get_list_length('Payment', 'payment_methods', 'uhomes'),
-            get_bool_value(get_section_value('Payment', 'guarantor_required', 'amber', False)),
-            get_bool_value(get_section_value('Payment', 'guarantor_required', 'uhomes', False)),
-            # Cancellation
-            get_bool_value(get_section_value('Cancellation', 'has_content', 'amber', False)),
-            get_bool_value(get_section_value('Cancellation', 'has_content', 'uhomes', False)),
-            get_section_value('Cancellation', 'policy_count', 'amber', 0),
-            get_section_value('Cancellation', 'policy_count', 'uhomes', 0),
+            # Payment & Cancellation (combined, AI analysis only)
+            json.dumps(sections.get('Payment & Cancellation', {}).get('ai_analysis', {}), ensure_ascii=False),
             # FAQs
             get_section_value('FAQs', 'faq_count', 'amber', 0),
             get_section_value('FAQs', 'faq_count', 'uhomes', 0),
-            # Nearby Properties
-            get_section_value('Nearby Properties', 'property_count', 'amber', 0),
-            get_section_value('Nearby Properties', 'property_count', 'uhomes', 0),
-            # University Links
-            get_section_value('University Links', 'university_count', 'amber', 0),
-            get_section_value('University Links', 'university_count', 'uhomes', 0),
+            # Missing FAQs in Amber (AI analysis)
+            json.dumps(sections.get('FAQs', {}).get('uhomes', {}).get('missing_faqs_in_amber', []), ensure_ascii=False),
+            # Reviews
+            get_section_value('Reviews', 'review_count', 'amber', 0),
+            get_section_value('Reviews', 'review_count', 'uhomes', 0),
             # Total Improvement Areas
             total_improvement
         ]
@@ -989,11 +1161,25 @@ class V0PropertyComparison:
                 report_lines.append(f"  Amber: {amber.get('amenity_count', 0)} amenities")
                 report_lines.append(f"  UHomes: {uhomes.get('amenity_count', 0)} amenities")
             
-            elif section_name == 'Payment':
-                report_lines.append(f"  Amber: {len(amber.get('installment_options', []))} installment options, "
-                                  f"Guarantor: {'Yes' if amber.get('guarantor_required') else 'No'}")
-                report_lines.append(f"  UHomes: {len(uhomes.get('installment_options', []))} installment options, "
-                                  f"Guarantor: {'Yes' if uhomes.get('guarantor_required') else 'No'}")
+            elif section_name == 'Payment & Cancellation':
+                ai_analysis = section_data.get('ai_analysis', {})
+                report_lines.append(f"  AI Analysis Summary: {ai_analysis.get('summary', 'N/A')}")
+                if ai_analysis.get('improvement_needed'):
+                    report_lines.append(f"  Improvements Needed: {len(ai_analysis['improvement_needed'])} items")
+                    for item in ai_analysis['improvement_needed'][:5]:
+                        report_lines.append(f"    • {item}")
+                if ai_analysis.get('uhomes_only'):
+                    report_lines.append(f"  UHomes Only Features: {len(ai_analysis['uhomes_only'])} items")
+            
+            elif section_name == 'FAQs':
+                report_lines.append(f"  Amber: {amber.get('faq_count', 0)} FAQs")
+                report_lines.append(f"  UHomes: {uhomes.get('faq_count', 0)} FAQs")
+                missing_faqs = uhomes.get('missing_faqs_in_amber', [])
+                if missing_faqs:
+                    report_lines.append(f"  Missing FAQs in Amber: {len(missing_faqs)} FAQs")
+                    for faq in missing_faqs[:3]:
+                        question = faq.get('question', 'N/A')
+                        report_lines.append(f"    • Q: {question[:60]}...")
             
             else:
                 # Generic display
@@ -1082,15 +1268,31 @@ class V0PropertyComparison:
             # Get hierarchical headers
             row1_sections, row2_subsections, row3_platforms, merge_ranges, row2_merge_ranges = self._get_hierarchical_headers()
             
-            # Check if sheet exists, create if not
+            # Check if sheet exists, delete and recreate for clean state
             try:
                 self.sheets.read_sheet(sheet_name)
-                logger.info(f"Sheet '{sheet_name}' exists, will update")
+                logger.info(f"Sheet '{sheet_name}' exists, deleting and recreating for clean state")
+                # Delete the existing sheet
+                try:
+                    worksheet_to_delete = self.sheets.workbook.worksheet(sheet_name)
+                    self.sheets.workbook.del_worksheet(worksheet_to_delete)
+                    import time
+                    time.sleep(2)  # Wait for deletion
+                    logger.info(f"   Deleted old sheet")
+                except Exception as e:
+                    logger.warning(f"   Could not delete sheet: {e}")
             except:
+                logger.info(f"Sheet '{sheet_name}' does not exist")
+            
+            # Create fresh sheet
+            try:
                 logger.info(f"Creating new sheet '{sheet_name}'")
                 self.sheets.create_sheet(sheet_name, rows=1000, cols=len(row3_platforms))
                 import time
                 time.sleep(2)  # Wait for sheet creation
+                logger.info(f"   Created fresh sheet")
+            except Exception as e:
+                logger.warning(f"   Could not create sheet (may already exist): {e}")
             
             # Ensure all rows have same length and are properly formatted
             max_len = max(len(row1_sections), len(row2_subsections), len(row3_platforms))
@@ -1108,60 +1310,94 @@ class V0PropertyComparison:
             # Write 3-row headers all at once for proper alignment
             worksheet = self.sheets.workbook.worksheet(sheet_name)
             
-            # Unmerge all cells in first 3 rows to avoid conflicts
-            try:
-                from gspread import utils
-                range_end = utils.rowcol_to_a1(3, max_len)
-                # Unmerge cells in header range
-                worksheet.unmerge_cells(f'A1:{range_end}')
-                import time
-                time.sleep(1)
-            except Exception as e:
-                logger.debug(f"Could not unmerge (may not be merged): {e}")
+            # Sheet is fresh - no need to clear or unmerge
             
             # Write all 3 rows together
             from gspread import utils
             range_end = utils.rowcol_to_a1(3, max_len)
             headers = [row1_clean, row2_clean, row3_clean]
+            
+            # Verify FAQs header is present before writing
+            faq_indices = [i for i, x in enumerate(row1_clean) if x == 'FAQs']
+            if faq_indices:
+                logger.info(f"   FAQs header will be written at column indices: {faq_indices}")
+            else:
+                logger.warning("   ⚠️ FAQs header NOT FOUND in row1_clean!")
+            
             worksheet.update(values=headers, range_name=f'A1:{range_end}')
             import time
             time.sleep(2)  # Wait for write to complete
             
             # Merge cells for section headers (row 1)
+            import time
+            time.sleep(1)  # Wait for writes to complete before merging
+            
             try:
                 from gspread import utils
+                merged_count = 0
+                failed_merges = []
+                
                 for merge_info in merge_ranges:
                     start_col = merge_info['start_col']
                     end_col = merge_info['end_col']
                     row = merge_info['row']
+                    section_name = merge_info.get('section', 'Unknown')
                     
-                    if merge_info.get('span_rows'):
-                        # Merge across 3 rows (for Total Improvement Areas)
-                        start_cell = utils.rowcol_to_a1(row, start_col)
-                        end_cell = utils.rowcol_to_a1(row + 2, end_col)
-                        worksheet.merge_cells(f'{start_cell}:{end_cell}')
-                    else:
-                        # Merge across columns in row 1 only
-                        start_cell = utils.rowcol_to_a1(row, start_col)
-                        end_cell = utils.rowcol_to_a1(row, end_col)
-                        worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                    # Skip single column sections
+                    if merge_info.get('single_column'):
+                        logger.debug(f"   - {section_name} is single column, skipping merge")
+                        continue
+                    
+                    try:
+                        if merge_info.get('span_rows'):
+                            # Merge across 3 rows (for Total Improvement Areas)
+                            start_cell = utils.rowcol_to_a1(row, start_col)
+                            end_cell = utils.rowcol_to_a1(row + 2, end_col)
+                            worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                            merged_count += 1
+                            logger.debug(f"   ✓ Merged {section_name} (3 rows): {start_cell}:{end_cell}")
+                        else:
+                            # Merge across columns in row 1 only
+                            start_cell = utils.rowcol_to_a1(row, start_col)
+                            end_cell = utils.rowcol_to_a1(row, end_col)
+                            # Only merge if more than one column
+                            if end_col > start_col:
+                                worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                                merged_count += 1
+                                logger.debug(f"   ✓ Merged {section_name}: {start_cell}:{end_cell}")
+                            else:
+                                # Single column section - no merge needed
+                                logger.debug(f"   - {section_name} is single column ({start_cell}), no merge needed")
+                    except Exception as merge_err:
+                        failed_merges.append(f"{section_name} ({start_cell}:{end_cell})")
+                        logger.debug(f"   ✗ Could not merge {section_name} ({start_cell}:{end_cell}): {merge_err}")
+                        # Continue with other merges
                 
-                logger.info(f"   Merged {len(merge_ranges)} section headers (row 1)")
+                if failed_merges:
+                    logger.warning(f"   Some merges failed: {', '.join(failed_merges)}")
+                logger.info(f"   Successfully merged {merged_count}/{len(merge_ranges)} section headers (row 1)")
                 
                 # Merge cells for sub-section headers (row 2)
+                merged_row2_count = 0
                 for merge_info in row2_merge_ranges:
                     start_col = merge_info['start_col']
                     end_col = merge_info['end_col']
                     row = merge_info['row']
+                    subsection_name = merge_info.get('subsection', 'Unknown')
                     
-                    # Merge across columns in row 2
-                    start_cell = utils.rowcol_to_a1(row, start_col)
-                    end_cell = utils.rowcol_to_a1(row, end_col)
-                    worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                    try:
+                        # Merge across columns in row 2
+                        start_cell = utils.rowcol_to_a1(row, start_col)
+                        end_cell = utils.rowcol_to_a1(row, end_col)
+                        worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                        merged_row2_count += 1
+                        logger.debug(f"   ✓ Merged row 2 subsection '{subsection_name}': {start_cell}:{end_cell}")
+                    except Exception as merge_err:
+                        logger.debug(f"   ✗ Could not merge row 2 subsection '{subsection_name}': {merge_err}")
                 
-                logger.info(f"   Merged {len(row2_merge_ranges)} sub-section headers (row 2)")
+                logger.info(f"   Merged {merged_row2_count}/{len(row2_merge_ranges)} sub-section headers (row 2)")
             except Exception as e:
-                logger.warning(f"Could not merge cells (you can merge manually): {e}")
+                logger.warning(f"Error during merge process: {e}")
             
             logger.info(f"✅ Set up hierarchical headers (3 rows) in sheet '{sheet_name}'")
             logger.info(f"   Merged {len(merge_ranges)} section headers")
@@ -1202,6 +1438,144 @@ class V0PropertyComparison:
             logger.error(f"Error writing to Sheets: {e}")
             import traceback
             traceback.print_exc()
+
+
+def process_pending_properties() -> Dict[str, Any]:
+    """
+    Process all PENDING properties from Input_Properties sheet.
+    
+    This function is called by the FastAPI endpoint for on-demand runs.
+    
+    Flow:
+    1. Read Input_Properties sheet
+    2. Find rows with status = 'PENDING'
+    3. Mark them as 'RUNNING'
+    4. Run comparison for each
+    5. Write results to V0_Comparison_Results
+    6. Update status to 'DONE' or 'FAILED'
+    
+    Returns:
+        Dict with 'processed' count and 'message'
+    """
+    from src.sheets_manager import SheetsManager
+    
+    logger.info("="*60)
+    logger.info("PROCESSING PENDING PROPERTIES")
+    logger.info("="*60)
+    
+    try:
+        sheets = SheetsManager()
+        
+        # Read Input_Properties
+        input_df = sheets.read_sheet('Input_Properties')
+        
+        # Find PENDING rows
+        pending_df = input_df[input_df['Status'].str.upper() == 'PENDING']
+        
+        if len(pending_df) == 0:
+            logger.info("No PENDING properties found")
+            return {"processed": 0, "message": "No pending properties to process"}
+        
+        logger.info(f"Found {len(pending_df)} PENDING properties")
+        
+        # Get worksheet for status updates
+        worksheet = sheets.workbook.worksheet('Input_Properties')
+        headers = worksheet.row_values(1)
+        status_col_idx = headers.index('Status') + 1  # 1-indexed
+        last_run_col_idx = None
+        error_col_idx = None
+        
+        # Check if last_run_at and error_message columns exist
+        if 'last_run_at' in headers:
+            last_run_col_idx = headers.index('last_run_at') + 1
+        if 'error_message' in headers:
+            error_col_idx = headers.index('error_message') + 1
+        
+        # Mark all pending as RUNNING
+        for idx, row in pending_df.iterrows():
+            # Find the row number in sheet (idx is DataFrame index, add 2 for header + 1-indexing)
+            sheet_row = idx + 2
+            worksheet.update_cell(sheet_row, status_col_idx, 'RUNNING')
+        
+        logger.info("Marked all pending properties as RUNNING")
+        
+        # Initialize comparator
+        comparator = V0PropertyComparison()
+        
+        # Process each property
+        processed_count = 0
+        failed_count = 0
+        comparisons = []
+        property_links = {}
+        
+        for idx, row in pending_df.iterrows():
+            property_id = row['Property_ID']
+            sheet_row = idx + 2
+            
+            try:
+                logger.info(f"Processing {property_id}...")
+                
+                # Store link
+                property_links[property_id] = row.get('Amber_URL', '')
+                
+                # Run comparison
+                comparison = comparator.compare_property(property_id)
+                
+                if 'error' in comparison:
+                    raise Exception(comparison['error'])
+                
+                comparisons.append(comparison)
+                processed_count += 1
+                
+                # Update status to DONE
+                worksheet.update_cell(sheet_row, status_col_idx, 'DONE')
+                if last_run_col_idx:
+                    worksheet.update_cell(sheet_row, last_run_col_idx, datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+                if error_col_idx:
+                    worksheet.update_cell(sheet_row, error_col_idx, '')  # Clear any previous error
+                
+                logger.info(f"✅ {property_id} completed")
+                
+            except Exception as e:
+                failed_count += 1
+                error_msg = str(e)[:200]  # Truncate long errors
+                
+                # Update status to FAILED
+                worksheet.update_cell(sheet_row, status_col_idx, 'FAILED')
+                if last_run_col_idx:
+                    worksheet.update_cell(sheet_row, last_run_col_idx, datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+                if error_col_idx:
+                    worksheet.update_cell(sheet_row, error_col_idx, error_msg)
+                
+                logger.error(f"❌ {property_id} failed: {error_msg}")
+        
+        # Write all successful comparisons to results sheet
+        if comparisons:
+            comparator.write_comparison_to_sheets(comparisons, property_links)
+        
+        message = f"Processed {processed_count} properties"
+        if failed_count > 0:
+            message += f", {failed_count} failed"
+        
+        logger.info("="*60)
+        logger.info(f"COMPLETED: {message}")
+        logger.info("="*60)
+        
+        return {
+            "processed": processed_count,
+            "failed": failed_count,
+            "message": message
+        }
+        
+    except Exception as e:
+        logger.error(f"Error in process_pending_properties: {e}")
+        import traceback
+        traceback.print_exc()
+        return {
+            "processed": 0,
+            "failed": 0,
+            "message": f"Error: {str(e)}"
+        }
 
 
 def main():

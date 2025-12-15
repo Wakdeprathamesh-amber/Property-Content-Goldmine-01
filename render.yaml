@@ -1,0 +1,26 @@
+# Render Blueprint for Property Comparison API
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: amber-property-comparison
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: SHARED_SECRET
+        sync: false  # Set manually in Render dashboard
+      - key: LLM_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false  # Set manually in Render dashboard
+      - key: OPENAI_MODEL
+        value: gpt-4o
+      # Google Sheets credentials (base64 encoded JSON)
+      - key: GOOGLE_CREDENTIALS_BASE64
+        sync: false  # Set manually in Render dashboard
+    healthCheckPath: /health
+    autoDeploy: true
+

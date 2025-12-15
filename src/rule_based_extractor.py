@@ -21,7 +21,8 @@ class RuleBasedExtractor:
     
     def extract_from_api_data(self, 
                              api_data: Optional[Dict[str, Any]], 
-                             platform: str) -> Dict[str, Any]:
+                             platform: str,
+                             structured_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Extract structured counts from API JSON data
         
@@ -41,7 +42,7 @@ class RuleBasedExtractor:
             return extracted
         
         if platform == 'amber':
-            extracted.update(self._extract_amber_api(api_data))
+            extracted.update(self._extract_amber_api(api_data, structured_data))
         elif platform == 'uhomes':
             extracted.update(self._extract_uhomes_api(api_data))
         
@@ -115,7 +116,7 @@ class RuleBasedExtractor:
         
         return section_data
     
-    def _extract_amber_api(self, api_data: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_amber_api(self, api_data: Dict[str, Any], structured_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Extract data from Amber API response"""
         extracted = {}
         
@@ -232,14 +233,19 @@ class RuleBasedExtractor:
             extracted['has_room_prices'] = any(r.get('price') for r in room_types)
             extracted['has_room_sizes'] = any(r.get('size') or r.get('dimensions') for r in room_types)
         
-        # Offers (from offers array + cro_tags)
+        # Offers (from offers array + active_offers + cro_tags)
         offers = data.get('offers', [])
+        active_offers = data.get('active_offers', [])
         cro_tags = meta.get('cro_tags', {})
         
         # Combine offers from array and cro_tags
         all_offers = []
         if isinstance(offers, list):
             all_offers.extend(offers)
+
+        # Add active_offers which match UI "Offers (N)" section
+        if isinstance(active_offers, list):
+            all_offers.extend(active_offers)
         
         # Add cashback offer
         if cro_tags.get('cashback'):
@@ -399,6 +405,60 @@ class RuleBasedExtractor:
         facts = meta.get('facts', [])
         extracted['facts'] = facts if isinstance(facts, list) else []
         extracted['fact_count'] = len(extracted['facts'])
+        
+        # Reviews - Check multiple possible locations
+        review_count = 0
+        avg_score = None
+        score_desc = None
+        
+        # Check 1: Reviews extracted from HTML (stored in structured_data from scraper)
+        if structured_data and 'reviews' in structured_data:
+            html_reviews = structured_data['reviews']
+            if isinstance(html_reviews, dict):
+                review_count = html_reviews.get('review_count', 0)
+                avg_score = html_reviews.get('avg_score')
+                score_desc = html_reviews.get('score_desc')
+        
+        # Check 2: Direct reviews field in API data
+        reviews = data.get('reviews')
+        if reviews and isinstance(reviews, dict):
+            review_count = reviews.get('review_count', 0)
+            avg_score = reviews.get('avg_score')
+            score_desc = reviews.get('score_desc')
+        elif reviews and isinstance(reviews, list):
+            review_count = len(reviews)
+        
+        # Check 3: Meta field
+        if review_count == 0:
+            meta_reviews = meta.get('reviews')
+            if meta_reviews:
+                if isinstance(meta_reviews, dict):
+                    review_count = meta_reviews.get('review_count', 0)
+                    avg_score = meta_reviews.get('avg_score')
+                    score_desc = meta_reviews.get('score_desc')
+                elif isinstance(meta_reviews, list):
+                    review_count = len(meta_reviews)
+        
+        # Check 4: Stats field
+        if review_count == 0:
+            stats = data.get('stats', {})
+            if isinstance(stats, dict):
+                review_count = stats.get('review_count', 0) or stats.get('reviews_count', 0) or stats.get('total_reviews', 0)
+                if review_count == 0:
+                    # Check if there's a reviews key in stats
+                    stats_reviews = stats.get('reviews')
+                    if stats_reviews:
+                        if isinstance(stats_reviews, dict):
+                            review_count = stats_reviews.get('count', 0)
+                        elif isinstance(stats_reviews, list):
+                            review_count = len(stats_reviews)
+        
+        # Note: Reviews from HTML extraction are handled separately in extraction step
+        # since they're not in the API data structure
+        extracted['review_count'] = review_count
+        extracted['has_reviews'] = review_count > 0
+        extracted['avg_score'] = avg_score
+        extracted['score_desc'] = score_desc
         
         # Additional Meta Fields
         extracted['floor'] = meta.get('floor')
@@ -784,6 +844,17 @@ class RuleBasedExtractor:
         extracted['room_type_names'] = [r.get('name', '') for r in room_types_list if r.get('name')]
         extracted['has_room_prices'] = any(r.get('price') for r in room_types_list)
         extracted['has_room_sizes'] = any(r.get('area_sqm') for r in room_types_list)
+        
+        # Reviews
+        reviews = api_data.get('reviews', {})
+        if isinstance(reviews, dict) and reviews.get('review_count') is not None:
+            extracted['review_count'] = reviews.get('review_count', 0)
+            extracted['has_reviews'] = extracted['review_count'] > 0
+            extracted['avg_score'] = reviews.get('avg_score')
+            extracted['score_desc'] = reviews.get('score_desc')
+        else:
+            extracted['review_count'] = 0
+            extracted['has_reviews'] = False
         
         return extracted
     

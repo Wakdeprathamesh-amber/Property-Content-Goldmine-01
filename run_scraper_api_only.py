@@ -13,6 +13,7 @@ from pathlib import Path
 
 from src.sheets_manager import SheetsManager
 from src.scrapers.amber_api_scraper import AmberAPIScraper
+from src.scrapers.amber_puppeteer_scraper import AmberPuppeteerScraper
 from src.scrapers.uhomes_puppeteer_scraper import UHomesPuppeteerScraper
 from src.utils.logger import setup_logger
 
@@ -26,11 +27,17 @@ def scrape_url_api_only(url: str, property_id: str, platform: str, sheets: Sheet
     logger.info(f"🔥 Scraping {platform} URL for {property_id}: {url} (API ONLY)")
     
     try:
-        # Use API scrapers directly (no factory, no fallback)
+        # Use dedicated scrapers directly (no factory, no Firecrawl)
         if platform == 'amber':
-            scraper = AmberAPIScraper()
+            # Prefer INITIAL_STATE-based puppeteer scraper for accurate offers/reviews.
+            try:
+                scraper = AmberPuppeteerScraper(use_playwright=False)
+                scraper_used = 'amber_puppeteer'
+            except ImportError:
+                # Fallback to pure API scraper if Selenium/Playwright not available.
+                scraper = AmberAPIScraper()
+                scraper_used = 'amber_api'
             result = scraper.scrape_url(url)
-            scraper_used = 'amber_api'
         elif platform == 'uhomes':
             scraper = UHomesPuppeteerScraper(use_playwright=False)
             result = scraper.scrape_url(url)
@@ -110,6 +117,7 @@ def scrape_url_api_only(url: str, property_id: str, platform: str, sheets: Sheet
         nearby_properties = metadata.get('nearby_properties', [])
         room_types = metadata.get('room_types', [])
         property_metadata = metadata.get('property_metadata', {})
+        reviews = result.get('reviews', {}) or metadata.get('reviews', {})  # Get reviews from result or metadata
         
         # Serialize structured data
         hero_features_json = json.dumps(hero_features, ensure_ascii=False) if hero_features else ''
@@ -120,6 +128,15 @@ def scrape_url_api_only(url: str, property_id: str, platform: str, sheets: Sheet
         property_metadata_json = json.dumps(property_metadata, ensure_ascii=False) if property_metadata else ''
         videos_json = json.dumps(videos, ensure_ascii=False) if videos else ''
         virtual_tours_json = json.dumps(virtual_tours, ensure_ascii=False) if virtual_tours else ''
+        reviews_json = json.dumps(reviews, ensure_ascii=False) if reviews else ''
+        
+        # Update basic_metadata to include reviews
+        if reviews and reviews.get('review_count', 0) > 0:
+            basic_metadata['reviews'] = {
+                'review_count': reviews.get('review_count', 0),
+                'avg_score': reviews.get('avg_score'),
+                'score_desc': reviews.get('score_desc')
+            }
         
         # Create data row
         scraped_data = [

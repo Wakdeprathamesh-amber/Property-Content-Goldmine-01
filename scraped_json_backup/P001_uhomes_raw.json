@@ -12,7 +12,7 @@
     "publish_type": 0,
     "title": "Chapter Highbury",
     "bed_num": 0,
-    "favorite_count": 3897,
+    "favorite_count": 3908,
     "booking_status": 1,
     "sub_type": 1,
     "built_date": "2013",
@@ -75,9 +75,6 @@
         "id": 86
       },
       {
-        "id": 2245
-      },
-      {
         "id": 2076
       },
       {
@@ -87,16 +84,19 @@
         "id": 44
       },
       {
-        "id": 3
+        "id": 2245
       },
       {
-        "id": 2090
+        "id": 3
       },
       {
         "id": 113
       },
       {
         "id": 2113
+      },
+      {
+        "id": 2090
       },
       {
         "id": 2077
@@ -108,6 +108,14 @@
     "utilities": {
       "items": [
         {
+          "id": 2005,
+          "description": ""
+        },
+        {
+          "id": 2020,
+          "description": ""
+        },
+        {
           "id": 2002,
           "description": ""
         },
@@ -117,14 +125,6 @@
         },
         {
           "id": 2004,
-          "description": ""
-        },
-        {
-          "id": 2005,
-          "description": ""
-        },
-        {
-          "id": 2020,
           "description": ""
         }
       ],
@@ -306,14 +306,6 @@
       "icon_class": "icon-xiyijix-"
     },
     {
-      "hf_id": 2613687,
-      "id": 2245,
-      "sub_type": 56,
-      "icon_font": "&#xe770;",
-      "name": "Conference Room",
-      "icon_class": "icon-shafax-"
-    },
-    {
       "hf_id": 3242,
       "id": 2076,
       "sub_type": 56,
@@ -338,20 +330,20 @@
       "icon_class": "icon-huifang_peitaofuwu"
     },
     {
+      "hf_id": 2613687,
+      "id": 2245,
+      "sub_type": 56,
+      "icon_font": "&#xe770;",
+      "name": "Conference Room",
+      "icon_class": "icon-shafax-"
+    },
+    {
       "hf_id": 3241,
       "id": 3,
       "sub_type": 57,
       "icon_font": "&#xe83f;",
       "name": "Gym",
       "icon_class": "icon-huifang_yundong"
-    },
-    {
-      "hf_id": 2748054,
-      "id": 2090,
-      "sub_type": 57,
-      "icon_font": "&#xe6b0;",
-      "name": "Pool Table",
-      "icon_class": "icon-zhuozix-1"
     },
     {
       "hf_id": 174520,
@@ -368,6 +360,14 @@
       "icon_font": "&#xe883;",
       "name": "Game Room",
       "icon_class": "icon-yuleyouxi"
+    },
+    {
+      "hf_id": 2748054,
+      "id": 2090,
+      "sub_type": 57,
+      "icon_font": "&#xe6b0;",
+      "name": "Pool Table",
+      "icon_class": "icon-zhuozix-1"
     },
     {
       "hf_id": 2748061,
@@ -1145,6 +1145,35 @@
           },
           "staging_number": 2,
           "guarantor_tips": "Guarantor required (United Kingdom nationality not restricted)"
+        },
+        {
+          "text": {
+            "condition": ""
+          },
+          "guarantor": 0,
+          "lease_unit": "WEEK",
+          "price_unit": "WEEK",
+          "promo_amount": {
+            "type": 0,
+            "amount": 0,
+            "price_unit": "",
+            "currency_id": 0
+          },
+          "staging_list": [
+            {
+              "amount": 0,
+              "end_date": "2026-08-01",
+              "staging_number": 1
+            }
+          ],
+          "extend_amount": {
+            "type": 1,
+            "amount": 0,
+            "currency_id": 0,
+            "currency": ""
+          },
+          "staging_number": 1,
+          "guarantor_tips": ""
         }
       ],
       "is_show": 1
@@ -1790,8 +1819,8 @@
     "media_bottom": [
       {
         "is_exclusive_offer": 2,
-        "expired_time": 1766332799,
-        "remain_time": 1147994,
+        "expired_time": 1766937599,
+        "remain_time": 1188593,
         "offer_amount": {
           "amount": 824,
           "abbr": "GBP"
@@ -2267,7 +2296,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 395,
+              "amount": 396,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -2275,7 +2304,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 384,
+              "amount": 385,
               "abbr": "GBP"
             },
             "switch": {
@@ -2291,7 +2320,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 384,
+              "price_sort": 385,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -2319,7 +2348,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 406,
+              "amount": 407,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -2327,7 +2356,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 394,
+              "amount": 395,
               "abbr": "GBP"
             },
             "switch": {
@@ -2343,7 +2372,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 2,
               "booking_status_sort": 1,
-              "price_sort": 394,
+              "price_sort": 395,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -2525,15 +2554,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 378,
+            "amount": 379,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 378,
+            "amount": 379,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 389,
+            "amount": 390,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -2636,7 +2665,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 389,
+              "amount": 390,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -2644,7 +2673,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 378,
+              "amount": 379,
               "abbr": "GBP"
             },
             "switch": {
@@ -2660,7 +2689,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 378,
+              "price_sort": 379,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -2770,7 +2799,7 @@
           "is_pre_sale": 0,
           "sort": 2,
           "booking_status_sort": 1,
-          "price_sort": 377.3,
+          "price_sort": 378.28,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -2842,15 +2871,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 380,
+            "amount": 381,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 380,
+            "amount": 381,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 391,
+            "amount": 392,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -2958,7 +2987,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 391,
+              "amount": 392,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -2966,7 +2995,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 380,
+              "amount": 381,
               "abbr": "GBP"
             },
             "switch": {
@@ -2982,7 +3011,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 380,
+              "price_sort": 381,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -3010,7 +3039,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 419,
+              "amount": 420,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -3018,7 +3047,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 407,
+              "amount": 408,
               "abbr": "GBP"
             },
             "switch": {
@@ -3034,7 +3063,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 2,
               "booking_status_sort": 1,
-              "price_sort": 407,
+              "price_sort": 408,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -3144,7 +3173,7 @@
           "is_pre_sale": 0,
           "sort": 3,
           "booking_status_sort": 1,
-          "price_sort": 379.26,
+          "price_sort": 380.24,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -3316,7 +3345,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 409,
+              "amount": 410,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -3324,7 +3353,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 397,
+              "amount": 398,
               "abbr": "GBP"
             },
             "switch": {
@@ -3340,7 +3369,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 397,
+              "price_sort": 398,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -3522,15 +3551,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 392,
+            "amount": 393,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 392,
+            "amount": 393,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 404,
+            "amount": 405,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -3649,7 +3678,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 404,
+              "amount": 405,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -3657,7 +3686,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 392,
+              "amount": 393,
               "abbr": "GBP"
             },
             "switch": {
@@ -3673,7 +3702,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 392,
+              "price_sort": 393,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -3701,7 +3730,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 432,
+              "amount": 435,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -3709,7 +3738,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 419,
+              "amount": 422,
               "abbr": "GBP"
             },
             "switch": {
@@ -3725,7 +3754,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 2,
               "booking_status_sort": 1,
-              "price_sort": 419,
+              "price_sort": 422,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -3835,7 +3864,7 @@
           "is_pre_sale": 0,
           "sort": 5,
           "booking_status_sort": 1,
-          "price_sort": 392,
+          "price_sort": 392.98,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -3907,15 +3936,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 401,
+            "amount": 402,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 401,
+            "amount": 402,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 404,
+            "amount": 405,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -3993,7 +4022,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 404,
+              "amount": 405,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -4001,7 +4030,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 401,
+              "amount": 402,
               "abbr": "GBP"
             },
             "switch": {
@@ -4017,7 +4046,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 401,
+              "price_sort": 402,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -4127,7 +4156,7 @@
           "is_pre_sale": 0,
           "sort": 6,
           "booking_status_sort": 1,
-          "price_sort": 400.08,
+          "price_sort": 401.08,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -4175,15 +4204,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 402,
+            "amount": 403,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 402,
+            "amount": 403,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 414,
+            "amount": 415,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -4294,7 +4323,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 414,
+              "amount": 415,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -4302,7 +4331,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 402,
+              "amount": 403,
               "abbr": "GBP"
             },
             "switch": {
@@ -4318,7 +4347,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 402,
+              "price_sort": 403,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -4346,7 +4375,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 444,
+              "amount": 445,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -4354,7 +4383,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 431,
+              "amount": 432,
               "abbr": "GBP"
             },
             "switch": {
@@ -4370,7 +4399,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 2,
               "booking_status_sort": 1,
-              "price_sort": 431,
+              "price_sort": 432,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -4480,7 +4509,7 @@
           "is_pre_sale": 0,
           "sort": 7,
           "booking_status_sort": 1,
-          "price_sort": 401.8,
+          "price_sort": 402.78,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -4552,15 +4581,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 432,
+            "amount": 435,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 432,
+            "amount": 435,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 444,
+            "amount": 447,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -4665,7 +4694,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 444,
+              "amount": 447,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -4673,7 +4702,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 432,
+              "amount": 435,
               "abbr": "GBP"
             },
             "switch": {
@@ -4689,7 +4718,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 432,
+              "price_sort": 435,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -4717,7 +4746,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 474,
+              "amount": 475,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -4725,7 +4754,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 460,
+              "amount": 461,
               "abbr": "GBP"
             },
             "switch": {
@@ -4741,7 +4770,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 2,
               "booking_status_sort": 1,
-              "price_sort": 460,
+              "price_sort": 461,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -4851,7 +4880,7 @@
           "is_pre_sale": 0,
           "sort": 8,
           "booking_status_sort": 1,
-          "price_sort": 431.2,
+          "price_sort": 434.14,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -4915,15 +4944,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 479,
+            "amount": 480,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 479,
+            "amount": 480,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 492,
+            "amount": 493,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -5028,7 +5057,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 492,
+              "amount": 493,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -5036,7 +5065,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 479,
+              "amount": 480,
               "abbr": "GBP"
             },
             "switch": {
@@ -5052,7 +5081,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 479,
+              "price_sort": 480,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -5080,7 +5109,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 522,
+              "amount": 523,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -5120,7 +5149,7 @@
           "is_pre_sale": 0,
           "sort": 9,
           "booking_status_sort": 1,
-          "price_sort": 478.24,
+          "price_sort": 479.22,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -5184,18 +5213,18 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 486,
+            "amount": 500,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 486,
+            "amount": 0,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 499,
+            "amount": 0,
             "abbr": "GBP"
           },
-          "has_final_promo_value": 1,
+          "has_final_promo_value": 0,
           "bedroom_count": 1,
           "unit_person_count": [],
           "check_in_people": {
@@ -5282,58 +5311,6 @@
         ],
         "tenancies": [
           {
-            "tenancy_id": 338565,
-            "lease_time": 51,
-            "lease_time_max": 0,
-            "lease_unit": "WEEK",
-            "booking_status": 1,
-            "start_date": "2026-09-05",
-            "start_date_max": "",
-            "end_date": "2027-08-27",
-            "end_date_max": "",
-            "price_unit": 0,
-            "is_portal_booking": 0,
-            "term": "2026/27",
-            "has_final_promo_value": 1,
-            "discount_lease_term": null,
-            "service_tags": [
-              {
-                "type": "exclusive_offer",
-                "name": "Exclusive Offer"
-              }
-            ],
-            "rent_amount": {
-              "amount": 499,
-              "abbr": "GBP"
-            },
-            "rent_amount_max": {
-              "amount": 0,
-              "abbr": "GBP"
-            },
-            "promo_amount": {
-              "amount": 486,
-              "abbr": "GBP"
-            },
-            "switch": {
-              "is_show_price_trend": 1,
-              "is_portal_booking": 0,
-              "is_outer_booking": 0,
-              "is_instant_booking": 0,
-              "is_lease_time_free": 0,
-              "is_start_date_free": 0,
-              "is_end_date_free": 0,
-              "is_show_waiting": 0,
-              "button_type": 1,
-              "is_show_cancel_cooling_period": true,
-              "sort": 1,
-              "booking_status_sort": 1,
-              "price_sort": 486,
-              "lease_time_sort": 51
-            },
-            "sort": 1,
-            "has_promo": 0
-          },
-          {
             "tenancy_id": 2219885,
             "lease_time": 44,
             "lease_time_max": 0,
@@ -5355,7 +5332,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 531,
+              "amount": 533,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -5363,7 +5340,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 516,
+              "amount": 518,
               "abbr": "GBP"
             },
             "switch": {
@@ -5377,9 +5354,9 @@
               "is_show_waiting": 0,
               "button_type": 1,
               "is_show_cancel_cooling_period": true,
-              "sort": 2,
+              "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 516,
+              "price_sort": 518,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -5424,7 +5401,7 @@
               "is_show_waiting": 0,
               "button_type": 1,
               "is_show_cancel_cooling_period": true,
-              "sort": 3,
+              "sort": 2,
               "booking_status_sort": 1,
               "price_sort": 500,
               "lease_time_sort": 34
@@ -5471,12 +5448,64 @@
               "is_show_waiting": 0,
               "button_type": 1,
               "is_show_cancel_cooling_period": true,
-              "sort": 4,
+              "sort": 3,
               "booking_status_sort": 1,
               "price_sort": 500,
               "lease_time_sort": 27
             },
             "sort": 1,
+            "has_promo": 0
+          },
+          {
+            "tenancy_id": 338565,
+            "lease_time": 51,
+            "lease_time_max": 0,
+            "lease_unit": "WEEK",
+            "booking_status": 2,
+            "start_date": "2026-09-05",
+            "start_date_max": "",
+            "end_date": "2027-08-27",
+            "end_date_max": "",
+            "price_unit": 0,
+            "is_portal_booking": 0,
+            "term": "2026/27",
+            "has_final_promo_value": 1,
+            "discount_lease_term": null,
+            "service_tags": [
+              {
+                "type": "exclusive_offer",
+                "name": "Exclusive Offer"
+              }
+            ],
+            "rent_amount": {
+              "amount": 499,
+              "abbr": "GBP"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "GBP"
+            },
+            "promo_amount": {
+              "amount": 486,
+              "abbr": "GBP"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 1,
+              "button_type": 2,
+              "is_show_cancel_cooling_period": true,
+              "sort": 4,
+              "booking_status_sort": 2,
+              "price_sort": 486,
+              "lease_time_sort": 51
+            },
+            "sort": 2,
             "has_promo": 0
           }
         ],
@@ -5489,7 +5518,7 @@
           "is_pre_sale": 0,
           "sort": 10,
           "booking_status_sort": 1,
-          "price_sort": 485.1,
+          "price_sort": 500,
           "lease_time_sort": 51
         },
         "has_promo": 0
@@ -5561,15 +5590,15 @@
           "roommate_count": "",
           "price_unit": 0,
           "rent_amount": {
-            "amount": 507,
+            "amount": 513,
             "abbr": "GBP"
           },
           "promo_price": {
-            "amount": 507,
+            "amount": 513,
             "abbr": "GBP"
           },
           "original_price": {
-            "amount": 521,
+            "amount": 527,
             "abbr": "GBP"
           },
           "has_final_promo_value": 1,
@@ -5680,7 +5709,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 521,
+              "amount": 527,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -5688,7 +5717,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 507,
+              "amount": 513,
               "abbr": "GBP"
             },
             "switch": {
@@ -5704,7 +5733,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 1,
               "booking_status_sort": 1,
-              "price_sort": 507,
+              "price_sort": 513,
               "lease_time_sort": 51
             },
             "sort": 1,
@@ -5732,7 +5761,7 @@
               }
             ],
             "rent_amount": {
-              "amount": 553,
+              "amount": 559,
               "abbr": "GBP"
             },
             "rent_amount_max": {
@@ -5740,7 +5769,7 @@
               "abbr": "GBP"
             },
             "promo_amount": {
-              "amount": 538,
+              "amount": 544,
               "abbr": "GBP"
             },
             "switch": {
@@ -5756,7 +5785,7 @@
               "is_show_cancel_cooling_period": true,
               "sort": 2,
               "booking_status_sort": 1,
-              "price_sort": 538,
+              "price_sort": 544,
               "lease_time_sort": 44
             },
             "sort": 1,
@@ -5866,8 +5895,237 @@
           "is_pre_sale": 0,
           "sort": 11,
           "booking_status_sort": 1,
-          "price_sort": 506.66,
+          "price_sort": 512.54,
           "lease_time_sort": 51
+        },
+        "has_promo": 0
+      },
+      {
+        "media": {
+          "image": [
+            {
+              "media_id": "01JZ8EBTD1NAZ286DRSJ0QY515",
+              "path": "image/1381/01JZ8EBTD1NAZ286DRSJ0QY515.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01JZ8C03CE6ZVVPX9B4S6E4EBR",
+              "path": "image/1387/01JZ8C03CE6ZVVPX9B4S6E4EBR.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01JZ89QVGEG3KEXM9EDRPQ202G",
+              "path": "image/1383/01JZ89QVGEG3KEXM9EDRPQ202G.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01JZ89V41B9DQV9784T65FM4BD",
+              "path": "image/1383/01JZ89V41B9DQV9784T65FM4BD.webp",
+              "suffix": [
+                "g",
+                "h"
+              ]
+            },
+            {
+              "media_id": "01HVEP0B1G8Q3B3JCNGRCW0VR4",
+              "path": "image/1391/01HVEP0B1G8Q3B3JCNGRCW0VR4.webp",
+              "suffix": [
+                "h"
+              ]
+            }
+          ],
+          "meta": {
+            "image_count": 5,
+            "video_count": 0,
+            "live_count": 0,
+            "vr_link_count": 1,
+            "by_tenant_count": 0
+          }
+        },
+        "room_type": {
+          "unit_id": 245660,
+          "sku": "S000189000066",
+          "type_id": 2,
+          "booking_status": 1,
+          "sort": 0,
+          "name": "Gold Studio - Large",
+          "bed_count": 1,
+          "bathroom_count": 0,
+          "bathroom_style_id": 39,
+          "kitchen_type": 79,
+          "lease_unit": "WEEK",
+          "roommate_count": "",
+          "price_unit": 0,
+          "rent_amount": {
+            "amount": 479,
+            "abbr": "GBP"
+          },
+          "promo_price": {
+            "amount": 479,
+            "abbr": "GBP"
+          },
+          "original_price": {
+            "amount": 493,
+            "abbr": "GBP"
+          },
+          "has_final_promo_value": 1,
+          "bedroom_count": 1,
+          "unit_person_count": [],
+          "check_in_people": {
+            "min": 0,
+            "max": 0
+          },
+          "area_sqm": {
+            "min": 23,
+            "max": 25
+          },
+          "area_sqft": {
+            "min": 247.57,
+            "max": 269.1
+          },
+          "bed_info": [
+            {
+              "bed_style_id": 115,
+              "bed_size_id": 74,
+              "count": 1,
+              "icon_font": "&#xe7ed;"
+            }
+          ],
+          "orientation": []
+        },
+        "floor_plan": [
+          {
+            "media_id": "01HVEP0B1G8Q3B3JCNGRCW0VR4",
+            "path": "image/1391/01HVEP0B1G8Q3B3JCNGRCW0VR4.webp",
+            "suffix": [
+              "h"
+            ]
+          }
+        ],
+        "double_policy": {
+          "is_double_policy": 2,
+          "double_policy_type": 0,
+          "description": ""
+        },
+        "amenities": [
+          {
+            "id": 21
+          },
+          {
+            "id": 13
+          },
+          {
+            "id": 54
+          },
+          {
+            "id": 2194
+          },
+          {
+            "id": 55
+          },
+          {
+            "id": 2253
+          },
+          {
+            "id": 92
+          },
+          {
+            "id": 93
+          },
+          {
+            "id": 2006
+          },
+          {
+            "id": 2012
+          },
+          {
+            "id": 2066
+          },
+          {
+            "id": 2251
+          }
+        ],
+        "tags": [
+          {
+            "color": "#555555",
+            "bg_color": "#F5F5F5",
+            "name": "VR Viewing"
+          }
+        ],
+        "tenancies": [
+          {
+            "tenancy_id": 468944,
+            "lease_time": 44,
+            "lease_time_max": 0,
+            "lease_unit": "WEEK",
+            "booking_status": 1,
+            "start_date": "2026-09-05",
+            "start_date_max": "",
+            "end_date": "2027-07-09",
+            "end_date_max": "",
+            "price_unit": 0,
+            "is_portal_booking": 0,
+            "term": "2026/27",
+            "has_final_promo_value": 1,
+            "discount_lease_term": null,
+            "service_tags": [
+              {
+                "type": "exclusive_offer",
+                "name": "Exclusive Offer"
+              }
+            ],
+            "rent_amount": {
+              "amount": 493,
+              "abbr": "GBP"
+            },
+            "rent_amount_max": {
+              "amount": 0,
+              "abbr": "GBP"
+            },
+            "promo_amount": {
+              "amount": 479,
+              "abbr": "GBP"
+            },
+            "switch": {
+              "is_show_price_trend": 1,
+              "is_portal_booking": 0,
+              "is_outer_booking": 0,
+              "is_instant_booking": 0,
+              "is_lease_time_free": 0,
+              "is_start_date_free": 0,
+              "is_end_date_free": 0,
+              "is_show_waiting": 0,
+              "button_type": 1,
+              "is_show_cancel_cooling_period": true,
+              "sort": 1,
+              "booking_status_sort": 1,
+              "price_sort": 479,
+              "lease_time_sort": 44
+            },
+            "sort": 1,
+            "has_promo": 0
+          }
+        ],
+        "switch": {
+          "is_favorite": 0,
+          "is_show_roommate": 0,
+          "is_has_room": 0,
+          "is_outer_booking": 0,
+          "is_show_waiting": 0,
+          "is_pre_sale": 0,
+          "sort": 12,
+          "booking_status_sort": 1,
+          "price_sort": 478.59,
+          "lease_time_sort": 44
         },
         "has_promo": 0
       },
@@ -5927,7 +6185,7 @@
           "unit_id": 2039,
           "sku": "S000189000029",
           "type_id": 2,
-          "booking_status": 1,
+          "booking_status": 2,
           "sort": 0,
           "name": "Silver Studio",
           "bed_count": 1,
@@ -6040,7 +6298,7 @@
             "lease_time": 44,
             "lease_time_max": 0,
             "lease_unit": "WEEK",
-            "booking_status": 1,
+            "booking_status": 2,
             "start_date": "2026-09-05",
             "start_date_max": "",
             "end_date": "2027-07-09",
@@ -6076,15 +6334,15 @@
               "is_lease_time_free": 0,
               "is_start_date_free": 0,
               "is_end_date_free": 0,
-              "is_show_waiting": 0,
-              "button_type": 1,
+              "is_show_waiting": 1,
+              "button_type": 2,
               "is_show_cancel_cooling_period": true,
               "sort": 1,
-              "booking_status_sort": 1,
+              "booking_status_sort": 2,
               "price_sort": 470,
               "lease_time_sort": 44
             },
-            "sort": 1,
+            "sort": 2,
             "has_promo": 0
           }
         ],
@@ -6093,240 +6351,11 @@
           "is_show_roommate": 0,
           "is_has_room": 0,
           "is_outer_booking": 0,
-          "is_show_waiting": 0,
-          "is_pre_sale": 0,
-          "sort": 12,
-          "booking_status_sort": 1,
-          "price_sort": 469.77,
-          "lease_time_sort": 44
-        },
-        "has_promo": 0
-      },
-      {
-        "media": {
-          "image": [
-            {
-              "media_id": "01JZ8EBTD1NAZ286DRSJ0QY515",
-              "path": "image/1381/01JZ8EBTD1NAZ286DRSJ0QY515.webp",
-              "suffix": [
-                "g",
-                "h"
-              ]
-            },
-            {
-              "media_id": "01JZ8C03CE6ZVVPX9B4S6E4EBR",
-              "path": "image/1387/01JZ8C03CE6ZVVPX9B4S6E4EBR.webp",
-              "suffix": [
-                "g",
-                "h"
-              ]
-            },
-            {
-              "media_id": "01JZ89QVGEG3KEXM9EDRPQ202G",
-              "path": "image/1383/01JZ89QVGEG3KEXM9EDRPQ202G.webp",
-              "suffix": [
-                "g",
-                "h"
-              ]
-            },
-            {
-              "media_id": "01JZ89V41B9DQV9784T65FM4BD",
-              "path": "image/1383/01JZ89V41B9DQV9784T65FM4BD.webp",
-              "suffix": [
-                "g",
-                "h"
-              ]
-            },
-            {
-              "media_id": "01HVEP0B1G8Q3B3JCNGRCW0VR4",
-              "path": "image/1391/01HVEP0B1G8Q3B3JCNGRCW0VR4.webp",
-              "suffix": [
-                "h"
-              ]
-            }
-          ],
-          "meta": {
-            "image_count": 5,
-            "video_count": 0,
-            "live_count": 0,
-            "vr_link_count": 1,
-            "by_tenant_count": 0
-          }
-        },
-        "room_type": {
-          "unit_id": 245660,
-          "sku": "S000189000066",
-          "type_id": 2,
-          "booking_status": 1,
-          "sort": 0,
-          "name": "Gold Studio - Large",
-          "bed_count": 1,
-          "bathroom_count": 0,
-          "bathroom_style_id": 39,
-          "kitchen_type": 79,
-          "lease_unit": "WEEK",
-          "roommate_count": "",
-          "price_unit": 0,
-          "rent_amount": {
-            "amount": 478,
-            "abbr": "GBP"
-          },
-          "promo_price": {
-            "amount": 478,
-            "abbr": "GBP"
-          },
-          "original_price": {
-            "amount": 492,
-            "abbr": "GBP"
-          },
-          "has_final_promo_value": 1,
-          "bedroom_count": 1,
-          "unit_person_count": [],
-          "check_in_people": {
-            "min": 0,
-            "max": 0
-          },
-          "area_sqm": {
-            "min": 23,
-            "max": 25
-          },
-          "area_sqft": {
-            "min": 247.57,
-            "max": 269.1
-          },
-          "bed_info": [
-            {
-              "bed_style_id": 115,
-              "bed_size_id": 74,
-              "count": 1,
-              "icon_font": "&#xe7ed;"
-            }
-          ],
-          "orientation": []
-        },
-        "floor_plan": [
-          {
-            "media_id": "01HVEP0B1G8Q3B3JCNGRCW0VR4",
-            "path": "image/1391/01HVEP0B1G8Q3B3JCNGRCW0VR4.webp",
-            "suffix": [
-              "h"
-            ]
-          }
-        ],
-        "double_policy": {
-          "is_double_policy": 2,
-          "double_policy_type": 0,
-          "description": ""
-        },
-        "amenities": [
-          {
-            "id": 21
-          },
-          {
-            "id": 13
-          },
-          {
-            "id": 54
-          },
-          {
-            "id": 2194
-          },
-          {
-            "id": 55
-          },
-          {
-            "id": 2253
-          },
-          {
-            "id": 92
-          },
-          {
-            "id": 93
-          },
-          {
-            "id": 2006
-          },
-          {
-            "id": 2012
-          },
-          {
-            "id": 2066
-          },
-          {
-            "id": 2251
-          }
-        ],
-        "tags": [
-          {
-            "color": "#555555",
-            "bg_color": "#F5F5F5",
-            "name": "VR Viewing"
-          }
-        ],
-        "tenancies": [
-          {
-            "tenancy_id": 468944,
-            "lease_time": 44,
-            "lease_time_max": 0,
-            "lease_unit": "WEEK",
-            "booking_status": 1,
-            "start_date": "2026-09-05",
-            "start_date_max": "",
-            "end_date": "2027-07-09",
-            "end_date_max": "",
-            "price_unit": 0,
-            "is_portal_booking": 0,
-            "term": "2026/27",
-            "has_final_promo_value": 1,
-            "discount_lease_term": null,
-            "service_tags": [
-              {
-                "type": "exclusive_offer",
-                "name": "Exclusive Offer"
-              }
-            ],
-            "rent_amount": {
-              "amount": 492,
-              "abbr": "GBP"
-            },
-            "rent_amount_max": {
-              "amount": 0,
-              "abbr": "GBP"
-            },
-            "promo_amount": {
-              "amount": 478,
-              "abbr": "GBP"
-            },
-            "switch": {
-              "is_show_price_trend": 1,
-              "is_portal_booking": 0,
-              "is_outer_booking": 0,
-              "is_instant_booking": 0,
-              "is_lease_time_free": 0,
-              "is_start_date_free": 0,
-              "is_end_date_free": 0,
-              "is_show_waiting": 0,
-              "button_type": 1,
-              "is_show_cancel_cooling_period": true,
-              "sort": 1,
-              "booking_status_sort": 1,
-              "price_sort": 478,
-              "lease_time_sort": 44
-            },
-            "sort": 1,
-            "has_promo": 0
-          }
-        ],
-        "switch": {
-          "is_favorite": 0,
-          "is_show_roommate": 0,
-          "is_has_room": 0,
-          "is_outer_booking": 0,
-          "is_show_waiting": 0,
+          "is_show_waiting": 1,
           "is_pre_sale": 0,
           "sort": 13,
-          "booking_status_sort": 1,
-          "price_sort": 477.61,
+          "booking_status_sort": 2,
+          "price_sort": 469.77,
           "lease_time_sort": 44
         },
         "has_promo": 0
@@ -6847,7 +6876,7 @@
     "school_id": 39647,
     "country_id": 826,
     "city_id": 7,
-    "weight": 1203,
+    "weight": 1160,
     "ab": "RCA",
     "school_unique_name": "royal-college-of-art-battersea-campus",
     "school_name": "Royal College of Art Battersea Campus",
@@ -6857,7 +6886,7 @@
       "address": "Riverside, 1 Hester Rd",
       "place_id": "ChIJVV3mX3EFdkgRgDqcWt1jvOQ"
     },
-    "house_count_shelve": 1923,
+    "house_count_shelve": 1956,
     "distance": 9.13,
     "polyline_id": 1228000,
     "traffic": [

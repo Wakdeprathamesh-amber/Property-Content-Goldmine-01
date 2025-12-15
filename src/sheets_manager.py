@@ -9,6 +9,8 @@ import pandas as pd
 from typing import Optional, List, Dict, Any
 from pathlib import Path
 import os
+import json
+import base64
 
 
 class SheetsManager:
@@ -20,22 +22,22 @@ class SheetsManager:
         """
         Initialize Google Sheets connection
         
+        Supports two authentication methods:
+        1. Local: credentials.json file
+        2. Render/Cloud: GOOGLE_CREDENTIALS_BASE64 env var (base64-encoded JSON)
+        
         Args:
-            credentials_file: Path to credentials JSON file
+            credentials_file: Path to credentials JSON file (for local dev)
             spreadsheet_name: Name of the Google Sheet
         """
         self.credentials_file = credentials_file
-        self.spreadsheet_name = spreadsheet_name
+        self.spreadsheet_name = os.getenv('SPREADSHEET_NAME', spreadsheet_name)
         self.client = None
         self.workbook = None
         self._connected = False
         
-        # Check if credentials file exists
-        if not os.path.exists(credentials_file):
-            raise FileNotFoundError(
-                f"Credentials file '{credentials_file}' not found. "
-                "Please create a Google Service Account and download credentials.json"
-            )
+        # Check for base64-encoded credentials (Render deployment)
+        credentials_base64 = os.getenv('GOOGLE_CREDENTIALS_BASE64')
         
         try:
             # Define scope
@@ -44,10 +46,20 @@ class SheetsManager:
                 'https://www.googleapis.com/auth/drive'
             ]
             
-            # Authenticate using modern google-auth
-            creds = Credentials.from_service_account_file(
-                credentials_file, scopes=scope
-            )
+            if credentials_base64:
+                # Render deployment: use base64-encoded credentials from env var
+                credentials_json = base64.b64decode(credentials_base64).decode('utf-8')
+                credentials_dict = json.loads(credentials_json)
+                creds = Credentials.from_service_account_info(credentials_dict, scopes=scope)
+            elif os.path.exists(credentials_file):
+                # Local development: use credentials.json file
+                creds = Credentials.from_service_account_file(credentials_file, scopes=scope)
+            else:
+                raise FileNotFoundError(
+                    f"No credentials found. Either set GOOGLE_CREDENTIALS_BASE64 env var "
+                    f"or provide '{credentials_file}' file."
+                )
+            
             self.client = gspread.authorize(creds)
             
             # Open workbook

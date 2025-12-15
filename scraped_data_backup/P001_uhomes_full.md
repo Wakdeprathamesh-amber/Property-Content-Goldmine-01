@@ -66,29 +66,29 @@ Total Units: 240
 
 - **Bronze Ensuite**: GBP377 (13 sqm) [360° Tour Available]
 
-- **2 Bed Apartment**: GBP378
+- **2 Bed Apartment**: GBP379
 
-- **Silver Ensuite**: GBP380 (14 sqm)
+- **Silver Ensuite**: GBP381 (14 sqm)
 
 - **Silver Ensuite - Extra Large**: GBP392 (14 sqm)
 
-- **Bronze Studio**: GBP392 [360° Tour Available]
+- **Bronze Studio**: GBP393 [360° Tour Available]
 
-- **Gold Ensuite**: GBP401 (14 sqm)
+- **Gold Ensuite**: GBP402 (14 sqm)
 
-- **Bronze Studio -  Large**: GBP402 [360° Tour Available]
+- **Bronze Studio -  Large**: GBP403 [360° Tour Available]
 
-- **Gold Studio**: GBP432 (25 sqm)
+- **Gold Studio**: GBP435 (25 sqm)
 
-- **Platinum Studio**: GBP479 (29 sqm)
+- **Platinum Studio**: GBP480 (29 sqm)
 
-- **Platinum Studio - Large**: GBP486 (29 sqm) [360° Tour Available]
+- **Platinum Studio - Large**: GBP500 (29 sqm) [360° Tour Available]
 
-- **Diamond Studio**: GBP507
+- **Diamond Studio**: GBP513
+
+- **Gold Studio - Large**: GBP479 (25 sqm) [360° Tour Available]
 
 - **Silver Studio**: GBP470
-
-- **Gold Studio - Large**: GBP478 (25 sqm) [360° Tour Available]
 
 
 ## Amenities
@@ -112,21 +112,21 @@ Total Units: 240
 
 - Laundry Room
 
-- Conference Room
-
 - Lounge
 
 - Study Room
 
 - Bike Storage
 
-- Gym
+- Conference Room
 
-- Pool Table
+- Gym
 
 - Cinema room
 
 - Game Room
+
+- Pool Table
 
 - Courtyard
 
@@ -393,14 +393,14 @@ Total Images: 21
 ## Links
 
 
+- https://en.uhomes.com/uk/london/kings-college-london-kcl
+
+- https://en.uhomes.com/uk/london/london-school-of-economics-and-political-science
+
 - https://en.uhomes.com/uk/london/detail-apartments-733730
 
-- https://en.uhomes.com/uk/london/kings-college-london-kcl
+- https://en.uhomes.com/uk/london/university-college-london
 
 - https://en.uhomes.com/uk/london
 
 - https://en.uhomes.com/uk/london/imperial-college-london-icl
-
-- https://en.uhomes.com/uk/london/london-school-of-economics-and-political-science
-
-- https://en.uhomes.com/uk/london/university-college-london

@@ -112,7 +112,7 @@ class ContentExtractor:
             
             # Rule-based extraction
             logger.info(f"    📊 Rule-based extraction...")
-            rule_extracted = self.rule_extractor.extract_from_api_data(api_data, platform)
+            rule_extracted = self.rule_extractor.extract_from_api_data(api_data, platform, structured_data)
             
             # Extract section-by-section content
             # Pass api_data directly so extraction methods can access meta, etc.
@@ -155,6 +155,16 @@ class ContentExtractor:
                 except:
                     pass
         
+        # Also check Basic_Metadata_JSON for reviews (Amber stores reviews there from HTML extraction)
+        basic_metadata_json = row.get('Basic_Metadata_JSON', '')
+        if basic_metadata_json:
+            try:
+                basic_metadata = json.loads(basic_metadata_json)
+                if 'reviews' in basic_metadata:
+                    structured['reviews'] = basic_metadata['reviews']
+            except:
+                pass
+        
         return structured
     
     def _extract_all_sections(self, 
@@ -183,7 +193,8 @@ class ContentExtractor:
             'Cancellation',
             'FAQs',
             'Nearby Properties',
-            'University Links'
+            'University Links',
+            'Reviews'
         ]
         
         for section_name in section_order:
@@ -250,6 +261,9 @@ class ContentExtractor:
         
         elif section_name == 'University Links':
             section_data.update(self._extract_university_links(api_data, rule_extracted, platform))
+        
+        elif section_name == 'Reviews':
+            section_data.update(self._extract_reviews(rule_extracted))
         
         return section_data
     
@@ -1444,6 +1458,17 @@ class ContentExtractor:
             'universities': universities,
             'has_content': university_count > 0,
             'has_distances': any(u.get('distance') for u in universities) if universities else False
+        }
+    
+    def _extract_reviews(self, rule_extracted: Dict) -> Dict[str, Any]:
+        """Extract Reviews content"""
+        review_count = rule_extracted.get('review_count', 0)
+        
+        return {
+            'review_count': review_count,
+            'has_reviews': review_count > 0,
+            'avg_score': rule_extracted.get('avg_score'),
+            'score_desc': rule_extracted.get('score_desc')
         }
     
     def _store_content_extraction(self, 
