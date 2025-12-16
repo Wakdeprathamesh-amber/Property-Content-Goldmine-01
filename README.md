@@ -63,6 +63,27 @@ Property-Content-Goldmine is a production-ready pipeline that:
 
 ---
 
+## ☁️ Hosted Usage (Google Sheets + Render)
+
+For internal users, you can run the **entire pipeline directly from Google Sheets** without using the CLI.
+
+1. Add a row in `Input_Properties`:
+   - `Property_ID` (e.g., P005)
+   - `Amber_URL`
+   - `Uhomes_URL` (or `UHomes_URL`)
+   - `Status` = `PENDING`
+2. In the Google Sheet, use the custom menu: **Amber AI → Run Comparison**.
+3. The backend (FastAPI app on Render) runs the full pipeline:
+   - **Scrape** → `Raw_Scraped_Data`
+   - **Extract** → `Content_Extraction`
+   - **Compare** → `V0_Comparison_Results`
+   - Update `Status` to `DONE` / `FAILED` and fill `error_message` / `last_run_at`.
+4. Check `V0_Comparison_Results` for the comparison output.
+
+See `DEPLOYMENT_GUIDE.md` for detailed deployment and Google Apps Script setup.
+
+---
+
 ## 📊 Pipeline Flow
 
 ```
