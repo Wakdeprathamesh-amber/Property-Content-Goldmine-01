@@ -1461,6 +1461,7 @@ def process_pending_properties() -> Dict[str, Any]:
     import time
     import random
     import os
+    import threading
     from src.sheets_manager import SheetsManager
     
     logger.info("="*60)
@@ -1531,60 +1532,79 @@ def process_pending_properties() -> Dict[str, Any]:
         property_links = {}
         
         for idx, row in pending_df.iterrows():
-            property_id = row['Property_ID']
-            amber_url = row.get('Amber_URL', '')
-            uhomes_url = row.get('Uhomes_URL', '') or row.get('UHomes_URL', '')
+            property_id = row["Property_ID"]
+            amber_url = row.get("Amber_URL", "")
+            uhomes_url = row.get("Uhomes_URL", "") or row.get("UHomes_URL", "")
             sheet_row = idx + 2
             
             try:
-                logger.info(f"\n{'='*60}")
+                logger.info(f"\n{'=' * 60}")
                 logger.info(f"PROCESSING: {property_id}")
-                logger.info(f"{'='*60}")
+                logger.info(f"{'=' * 60}")
                 
                 # Store link
                 property_links[property_id] = amber_url
                 
-                # ========== STEP 1: SCRAPE ==========
+                # ========== STEP 1: SCRAPE (Amber + UHomes in parallel) ==========
                 logger.info(f"\n📥 STEP 1: SCRAPING {property_id}")
                 
-                scrape_success = 0
+                scrape_results: Dict[str, Any] = {}
                 
-                # Scrape Amber
+                def _scrape_platform(platform: str, url: str):
+                    if not url:
+                        return
+                    logger.info(f"  Scraping {platform.capitalize()}: {url}")
+                    success, data = scrape_url_api_only(url, property_id, platform, sheets)
+                    scrape_results[platform] = (success, data)
+                
+                threads = []
                 if amber_url:
-                    logger.info(f"  Scraping Amber: {amber_url}")
-                    success_amber, amber_data = scrape_url_api_only(amber_url, property_id, 'amber', sheets)
+                    t_amber = threading.Thread(target=_scrape_platform, args=("amber", amber_url))
+                    threads.append(t_amber)
+                    t_amber.start()
+                if uhomes_url:
+                    t_uhomes = threading.Thread(target=_scrape_platform, args=("uhomes", uhomes_url))
+                    threads.append(t_uhomes)
+                    t_uhomes.start()
+                
+                # Wait for both scrapes to finish
+                for t in threads:
+                    t.join()
+
+                scrape_success = 0
+
+                # Persist scrape results to Raw_Scraped_Data sheet (sequential writes)
+                amber_result = scrape_results.get("amber")
+                if amber_result:
+                    success_amber, amber_data = amber_result
                     if success_amber and amber_data:
                         try:
-                            sheets.append_row('Raw_Scraped_Data', amber_data)
+                            sheets.append_row("Raw_Scraped_Data", amber_data)
                             scrape_success += 1
-                            logger.info(f"  ✅ Amber scraped and saved")
+                            logger.info("  ✅ Amber scraped and saved")
                         except Exception as e:
                             logger.error(f"  ❌ Error saving Amber data: {e}")
                     else:
-                        logger.error(f"  ❌ Amber scraping failed")
-                
-                # Wait between scrapes
-                time.sleep(random.uniform(3, 5))
-                
-                # Scrape UHomes
-                if uhomes_url:
-                    logger.info(f"  Scraping UHomes: {uhomes_url}")
-                    success_uhomes, uhomes_data = scrape_url_api_only(uhomes_url, property_id, 'uhomes', sheets)
+                        logger.error("  ❌ Amber scraping failed")
+
+                uhomes_result = scrape_results.get("uhomes")
+                if uhomes_result:
+                    success_uhomes, uhomes_data = uhomes_result
                     if success_uhomes and uhomes_data:
                         try:
-                            sheets.append_row('Raw_Scraped_Data', uhomes_data)
+                            sheets.append_row("Raw_Scraped_Data", uhomes_data)
                             scrape_success += 1
-                            logger.info(f"  ✅ UHomes scraped and saved")
+                            logger.info("  ✅ UHomes scraped and saved")
                         except Exception as e:
                             logger.error(f"  ❌ Error saving UHomes data: {e}")
                     else:
-                        logger.error(f"  ❌ UHomes scraping failed")
-                
+                        logger.error("  ❌ UHomes scraping failed")
+
                 if scrape_success < 2:
                     raise Exception(f"Scraping incomplete: only {scrape_success}/2 platforms succeeded")
                 
-                # Wait before extraction
-                time.sleep(2)
+                # Small pause before extraction to be gentle on Sheets/API
+                time.sleep(1)
                 
                 # ========== STEP 2: EXTRACT ==========
                 logger.info(f"\n📊 STEP 2: EXTRACTING {property_id}")
@@ -1597,8 +1617,8 @@ def process_pending_properties() -> Dict[str, Any]:
                 
                 logger.info(f"  ✅ Content extracted")
                 
-                # Wait before comparison
-                time.sleep(2)
+                # Small pause before comparison
+                time.sleep(1)
                 
                 # ========== STEP 3: COMPARE ==========
                 logger.info(f"\n🔄 STEP 3: COMPARING {property_id}")
@@ -1623,9 +1643,9 @@ def process_pending_properties() -> Dict[str, Any]:
                 
                 logger.info(f"\n✅ {property_id} COMPLETED SUCCESSFULLY")
                 
-                # Wait between properties
+                # Wait between properties (reduced but still polite)
                 if idx < len(pending_df) - 1:
-                    time.sleep(random.uniform(3, 5))
+                    time.sleep(random.uniform(1, 2))
                 
             except Exception as e:
                 failed_count += 1
