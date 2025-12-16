@@ -103,12 +103,37 @@ def run_comparison(secret: str = Query(..., description="Shared secret for authe
 @app.post("/run-comparison-json")
 def run_comparison_json(payload: dict):
     """
-    Alternative endpoint that accepts JSON body (for Google Apps Script compatibility).
-    
+    Alternative endpoint that accepts JSON body (for Google Apps Script).
+
     Body should contain: {"secret": "your-secret"}
+
+    This endpoint is designed to return quickly and run the heavy work
+    (scrape → extract → compare) in the background, so that Google Sheets
+    doesn't time out waiting for a long-running request.
     """
     secret = payload.get("secret", "")
-    return run_comparison(secret=secret)
+    if secret != SHARED_SECRET:
+        raise HTTPException(status_code=401, detail="Unauthorized: Invalid secret")
+
+    # Run the pipeline in a background thread so the HTTP request can
+    # return immediately. The Sheets status columns will reflect progress.
+    import threading
+
+    def _background_job():
+        try:
+            from v0_property_comparison import process_pending_properties
+            process_pending_properties()
+        except Exception as e:
+            # Let Render logs capture the error; Sheets will show FAILED status
+            import traceback
+            traceback.print_exc()
+
+    threading.Thread(target=_background_job, daemon=True).start()
+
+    return {
+        "ok": True,
+        "message": "Run started in background. Check Status / error_message columns and V0_Comparison_Results."
+    }
 
 
 # For local testing
