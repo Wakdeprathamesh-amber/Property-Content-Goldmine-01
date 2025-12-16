@@ -1456,21 +1456,68 @@ def process_pending_properties() -> Dict[str, Any]:
         # Read Input_Properties
         input_df = sheets.read_sheet('Input_Properties')
         
+        # Get worksheet and headers for updates
+        worksheet = sheets.workbook.worksheet('Input_Properties')
+        headers = worksheet.row_values(1)
+
         # Guard: ensure required columns exist
         required_cols = {"Property_ID", "Status"}
-        missing_cols = required_cols - set(input_df.columns)
+        missing_cols = required_cols - set(headers)
         if missing_cols:
             msg = f"Input_Properties sheet is missing columns: {', '.join(sorted(missing_cols))}"
             logger.error(msg)
             return {"processed": 0, "failed": 0, "message": msg}
+
+        property_id_col_idx = headers.index("Property_ID") + 1  # 1-indexed
+        status_col_idx = headers.index("Status") + 1  # 1-indexed
+        last_run_col_idx = None
+        error_col_idx = None
         
-        # Find PENDING rows (case-insensitive)
-        pending_df = input_df[input_df["Status"].str.upper() == "PENDING"]
-        
+        # Check if last_run_at and error_message columns exist
+        if "last_run_at" in headers:
+            last_run_col_idx = headers.index("last_run_at") + 1
+        if "error_message" in headers:
+            error_col_idx = headers.index("error_message") + 1
+
+        # Auto-generate Property_ID for rows where it's missing/blank
+        pid_series = input_df["Property_ID"].fillna("").astype(str)
+        existing_ids = []
+        for v in pid_series:
+            s = v.strip().upper()
+            if s.startswith("P") and s[1:].isdigit():
+                existing_ids.append(int(s[1:]))
+        current_max = max(existing_ids) if existing_ids else 0
+
+        for idx, val in pid_series.items():
+            if not str(val).strip():
+                current_max += 1
+                new_id = f"P{current_max:03d}"
+                pid_series.loc[idx] = new_id
+                input_df.at[idx, "Property_ID"] = new_id
+                sheet_row = idx + 2  # +2 for header + 1-index
+                worksheet.update_cell(sheet_row, property_id_col_idx, new_id)
+                logger.info(f"Assigned Property_ID {new_id} to row {sheet_row}")
+
+        # Treat blank Status as PENDING by default and update sheet
+        status_series = input_df["Status"].fillna("").astype(str)
+        status_upper = status_series.str.upper().str.strip()
+        for idx in status_series.index:
+            if status_upper.loc[idx] == "":
+                # Default blank status to PENDING
+                status_series.loc[idx] = "PENDING"
+                input_df.at[idx, "Status"] = "PENDING"
+                sheet_row = idx + 2
+                worksheet.update_cell(sheet_row, status_col_idx, "PENDING")
+                logger.info(f"Set Status=PENDING for row {sheet_row} (auto-default)")
+
+        # Determine pending rows (PENDING or blank originally)
+        pending_mask = status_upper.isin(["PENDING", ""])  # before we overwrote blanks
+        pending_df = input_df[pending_mask]
+
         if len(pending_df) == 0:
             logger.info("No PENDING properties found")
             return {"processed": 0, "failed": 0, "message": "No pending properties to process"}
-        
+
         # Optional safety cap to avoid very long runs (e.g. Apps Script timeout)
         max_properties = int(os.getenv("MAX_PROPERTIES_PER_RUN", "5"))
         total_pending = len(pending_df)
@@ -1480,22 +1527,9 @@ def process_pending_properties() -> Dict[str, Any]:
                 f"(set MAX_PROPERTIES_PER_RUN to adjust)"
             )
             pending_df = pending_df.head(max_properties)
-        
+
         logger.info(f"Processing {len(pending_df)} PENDING properties")
-        
-        # Get worksheet for status updates
-        worksheet = sheets.workbook.worksheet('Input_Properties')
-        headers = worksheet.row_values(1)
-        status_col_idx = headers.index('Status') + 1  # 1-indexed
-        last_run_col_idx = None
-        error_col_idx = None
-        
-        # Check if last_run_at and error_message columns exist
-        if 'last_run_at' in headers:
-            last_run_col_idx = headers.index('last_run_at') + 1
-        if 'error_message' in headers:
-            error_col_idx = headers.index('error_message') + 1
-        
+
         # Mark all pending as RUNNING
         for idx, row in pending_df.iterrows():
             sheet_row = idx + 2
