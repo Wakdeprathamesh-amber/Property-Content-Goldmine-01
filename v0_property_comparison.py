@@ -1268,141 +1268,121 @@ class V0PropertyComparison:
             # Get hierarchical headers
             row1_sections, row2_subsections, row3_platforms, merge_ranges, row2_merge_ranges = self._get_hierarchical_headers()
             
-            # Check if sheet exists, delete and recreate for clean state
+            # Check if sheet exists
             try:
-                self.sheets.read_sheet(sheet_name)
-                logger.info(f"Sheet '{sheet_name}' exists, deleting and recreating for clean state")
-                # Delete the existing sheet
-                try:
-                    worksheet_to_delete = self.sheets.workbook.worksheet(sheet_name)
-                    self.sheets.workbook.del_worksheet(worksheet_to_delete)
-                    import time
-                    time.sleep(2)  # Wait for deletion
-                    logger.info(f"   Deleted old sheet")
-                except Exception as e:
-                    logger.warning(f"   Could not delete sheet: {e}")
-            except:
-                logger.info(f"Sheet '{sheet_name}' does not exist")
+                worksheet = self.sheets.workbook.worksheet(sheet_name)
+                sheet_exists = True
+                logger.info(f"Sheet '{sheet_name}' exists, appending new results")
+            except Exception:
+                sheet_exists = False
+                logger.info(f"Sheet '{sheet_name}' does not exist, creating fresh sheet")
+                worksheet = self.sheets.create_sheet(sheet_name, rows=1000, cols=len(row3_platforms))
             
-            # Create fresh sheet
-            try:
-                logger.info(f"Creating new sheet '{sheet_name}'")
-                self.sheets.create_sheet(sheet_name, rows=1000, cols=len(row3_platforms))
+            # If sheet is new (or was just created by us), set up headers and merges once
+            if not sheet_exists:
                 import time
                 time.sleep(2)  # Wait for sheet creation
-                logger.info(f"   Created fresh sheet")
-            except Exception as e:
-                logger.warning(f"   Could not create sheet (may already exist): {e}")
-            
-            # Ensure all rows have same length and are properly formatted
-            max_len = max(len(row1_sections), len(row2_subsections), len(row3_platforms))
-            
-            # Pad rows to same length with empty strings
-            row1_padded = list(row1_sections) + [''] * (max_len - len(row1_sections))
-            row2_padded = list(row2_subsections) + [''] * (max_len - len(row2_subsections))
-            row3_padded = list(row3_platforms) + [''] * (max_len - len(row3_platforms))
-            
-            # Ensure all values are strings (not None)
-            row1_clean = [str(v) if v is not None else '' for v in row1_padded]
-            row2_clean = [str(v) if v is not None else '' for v in row2_padded]
-            row3_clean = [str(v) if v is not None else '' for v in row3_padded]
-            
-            # Write 3-row headers all at once for proper alignment
-            worksheet = self.sheets.workbook.worksheet(sheet_name)
-            
-            # Sheet is fresh - no need to clear or unmerge
-            
-            # Write all 3 rows together
-            from gspread import utils
-            range_end = utils.rowcol_to_a1(3, max_len)
-            headers = [row1_clean, row2_clean, row3_clean]
-            
-            # Verify FAQs header is present before writing
-            faq_indices = [i for i, x in enumerate(row1_clean) if x == 'FAQs']
-            if faq_indices:
-                logger.info(f"   FAQs header will be written at column indices: {faq_indices}")
-            else:
-                logger.warning("   ⚠️ FAQs header NOT FOUND in row1_clean!")
-            
-            worksheet.update(values=headers, range_name=f'A1:{range_end}')
-            import time
-            time.sleep(2)  # Wait for write to complete
-            
-            # Merge cells for section headers (row 1)
-            import time
-            time.sleep(1)  # Wait for writes to complete before merging
-            
-            try:
-                from gspread import utils
-                merged_count = 0
-                failed_merges = []
                 
-                for merge_info in merge_ranges:
-                    start_col = merge_info['start_col']
-                    end_col = merge_info['end_col']
-                    row = merge_info['row']
-                    section_name = merge_info.get('section', 'Unknown')
+                # Ensure all rows have same length and are properly formatted
+                max_len = max(len(row1_sections), len(row2_subsections), len(row3_platforms))
+                
+                # Pad rows to same length with empty strings
+                row1_padded = list(row1_sections) + [''] * (max_len - len(row1_sections))
+                row2_padded = list(row2_subsections) + [''] * (max_len - len(row2_subsections))
+                row3_padded = list(row3_platforms) + [''] * (max_len - len(row3_platforms))
+                
+                # Ensure all values are strings (not None)
+                row1_clean = [str(v) if v is not None else '' for v in row1_padded]
+                row2_clean = [str(v) if v is not None else '' for v in row2_padded]
+                row3_clean = [str(v) if v is not None else '' for v in row3_padded]
+                
+                # Write 3-row headers all at once for proper alignment
+                from gspread import utils
+                range_end = utils.rowcol_to_a1(3, max_len)
+                headers = [row1_clean, row2_clean, row3_clean]
+                
+                # Verify FAQs header is present before writing
+                faq_indices = [i for i, x in enumerate(row1_clean) if x == 'FAQs']
+                if faq_indices:
+                    logger.info(f"   FAQs header will be written at column indices: {faq_indices}")
+                else:
+                    logger.warning("   ⚠️ FAQs header NOT FOUND in row1_clean!")
+                
+                worksheet.update(values=headers, range_name=f'A1:{range_end}')
+                time.sleep(2)  # Wait for write to complete
+                
+                # Merge cells for section headers (row 1)
+                time.sleep(1)  # Wait for writes to complete before merging
+                
+                try:
+                    merged_count = 0
+                    failed_merges = []
                     
-                    # Skip single column sections
-                    if merge_info.get('single_column'):
-                        logger.debug(f"   - {section_name} is single column, skipping merge")
-                        continue
-                    
-                    try:
-                        if merge_info.get('span_rows'):
-                            # Merge across 3 rows (for Total Improvement Areas)
-                            start_cell = utils.rowcol_to_a1(row, start_col)
-                            end_cell = utils.rowcol_to_a1(row + 2, end_col)
-                            worksheet.merge_cells(f'{start_cell}:{end_cell}')
-                            merged_count += 1
-                            logger.debug(f"   ✓ Merged {section_name} (3 rows): {start_cell}:{end_cell}")
-                        else:
-                            # Merge across columns in row 1 only
-                            start_cell = utils.rowcol_to_a1(row, start_col)
-                            end_cell = utils.rowcol_to_a1(row, end_col)
-                            # Only merge if more than one column
-                            if end_col > start_col:
+                    for merge_info in merge_ranges:
+                        start_col = merge_info['start_col']
+                        end_col = merge_info['end_col']
+                        row = merge_info['row']
+                        section_name = merge_info.get('section', 'Unknown')
+                        
+                        # Skip single column sections
+                        if merge_info.get('single_column'):
+                            logger.debug(f"   - {section_name} is single column, skipping merge")
+                            continue
+                        
+                        try:
+                            if merge_info.get('span_rows'):
+                                # Merge across 3 rows (for Total Improvement Areas)
+                                start_cell = utils.rowcol_to_a1(row, start_col)
+                                end_cell = utils.rowcol_to_a1(row + 2, end_col)
                                 worksheet.merge_cells(f'{start_cell}:{end_cell}')
                                 merged_count += 1
-                                logger.debug(f"   ✓ Merged {section_name}: {start_cell}:{end_cell}")
+                                logger.debug(f"   ✓ Merged {section_name} (3 rows): {start_cell}:{end_cell}")
                             else:
-                                # Single column section - no merge needed
-                                logger.debug(f"   - {section_name} is single column ({start_cell}), no merge needed")
-                    except Exception as merge_err:
-                        failed_merges.append(f"{section_name} ({start_cell}:{end_cell})")
-                        logger.debug(f"   ✗ Could not merge {section_name} ({start_cell}:{end_cell}): {merge_err}")
-                        # Continue with other merges
-                
-                if failed_merges:
-                    logger.warning(f"   Some merges failed: {', '.join(failed_merges)}")
-                logger.info(f"   Successfully merged {merged_count}/{len(merge_ranges)} section headers (row 1)")
-                
-                # Merge cells for sub-section headers (row 2)
-                merged_row2_count = 0
-                for merge_info in row2_merge_ranges:
-                    start_col = merge_info['start_col']
-                    end_col = merge_info['end_col']
-                    row = merge_info['row']
-                    subsection_name = merge_info.get('subsection', 'Unknown')
+                                # Merge across columns in row 1 only
+                                start_cell = utils.rowcol_to_a1(row, start_col)
+                                end_cell = utils.rowcol_to_a1(row, end_col)
+                                # Only merge if more than one column
+                                if end_col > start_col:
+                                    worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                                    merged_count += 1
+                                    logger.debug(f"   ✓ Merged {section_name}: {start_cell}:{end_cell}")
+                                else:
+                                    # Single column section - no merge needed
+                                    logger.debug(f"   - {section_name} is single column ({start_cell}), no merge needed")
+                        except Exception as merge_err:
+                            failed_merges.append(f"{section_name} ({start_cell}:{end_cell})")
+                            logger.debug(f"   ✗ Could not merge {section_name} ({start_cell}:{end_cell}): {merge_err}")
+                            # Continue with other merges
                     
-                    try:
-                        # Merge across columns in row 2
-                        start_cell = utils.rowcol_to_a1(row, start_col)
-                        end_cell = utils.rowcol_to_a1(row, end_col)
-                        worksheet.merge_cells(f'{start_cell}:{end_cell}')
-                        merged_row2_count += 1
-                        logger.debug(f"   ✓ Merged row 2 subsection '{subsection_name}': {start_cell}:{end_cell}")
-                    except Exception as merge_err:
-                        logger.debug(f"   ✗ Could not merge row 2 subsection '{subsection_name}': {merge_err}")
+                    if failed_merges:
+                        logger.warning(f"   Some merges failed: {', '.join(failed_merges)}")
+                    logger.info(f"   Successfully merged {merged_count}/{len(merge_ranges)} section headers (row 1)")
+                    
+                    # Merge cells for sub-section headers (row 2)
+                    merged_row2_count = 0
+                    for merge_info in row2_merge_ranges:
+                        start_col = merge_info['start_col']
+                        end_col = merge_info['end_col']
+                        row = merge_info['row']
+                        subsection_name = merge_info.get('subsection', 'Unknown')
+                        
+                        try:
+                            # Merge across columns in row 2
+                            start_cell = utils.rowcol_to_a1(row, start_col)
+                            end_cell = utils.rowcol_to_a1(row, end_col)
+                            worksheet.merge_cells(f'{start_cell}:{end_cell}')
+                            merged_row2_count += 1
+                            logger.debug(f"   ✓ Merged row 2 subsection '{subsection_name}': {start_cell}:{end_cell}")
+                        except Exception as merge_err:
+                            logger.debug(f"   ✗ Could not merge row 2 subsection '{subsection_name}': {merge_err}")
+                    
+                    logger.info(f"   Merged {merged_row2_count}/{len(row2_merge_ranges)} sub-section headers (row 2)")
+                except Exception as e:
+                    logger.warning(f"Error during merge process: {e}")
                 
-                logger.info(f"   Merged {merged_row2_count}/{len(row2_merge_ranges)} sub-section headers (row 2)")
-            except Exception as e:
-                logger.warning(f"Error during merge process: {e}")
-            
-            logger.info(f"✅ Set up hierarchical headers (3 rows) in sheet '{sheet_name}'")
-            logger.info(f"   Merged {len(merge_ranges)} section headers")
-            import time
-            time.sleep(1)
+                logger.info(f"✅ Set up hierarchical headers (3 rows) in sheet '{sheet_name}'")
+                logger.info(f"   Merged {len(merge_ranges)} section headers")
+                time.sleep(1)
             
             # Generate rows
             rows = []
@@ -1412,19 +1392,21 @@ class V0PropertyComparison:
                 row = self._generate_sheets_row(comparison, link)
                 rows.append(row)
             
-            # Clear existing data and write new data
+            # Write data rows starting from first empty row after headers
             worksheet = self.sheets.workbook.worksheet(sheet_name)
-            # Don't clear - we already wrote headers above
-            # worksheet.clear()  # Commented out - headers already written
+            existing_values = worksheet.get_all_values()
+            start_row = max(len(existing_values) + 1, 4)  # Ensure at least row 4 (after headers)
             
-            # Write data rows starting from row 4 (after 3 header rows)
             if rows:
-                worksheet.update(values=rows, range_name='A4')
+                from gspread import utils
+                end_row = start_row + len(rows) - 1
+                end_col = len(row3_platforms)
+                range_start = utils.rowcol_to_a1(start_row, 1)
+                range_end = utils.rowcol_to_a1(end_row, end_col)
+                worksheet.update(values=rows, range_name=f'{range_start}:{range_end}')
             
-            logger.info(f"✅ Written {len(rows)} properties to '{sheet_name}' sheet")
+            logger.info(f"✅ Written {len(rows)} properties to '{sheet_name}' sheet (appended from row {start_row})")
             logger.info(f"   Columns: {len(row3_platforms)}")
-            logger.info(f"   Header rows: 3 (Sections → Sub-sections → Platforms)")
-            logger.info(f"   Data rows: {len(rows)}")
             
             # Note: Conditional formatting should be set up manually in Google Sheets
             # Red: Where Amber < UHomes (improvement needed)
