@@ -1446,21 +1446,24 @@ def process_pending_properties() -> Dict[str, Any]:
     
     This function is called by the FastAPI endpoint for on-demand runs.
     
-    Flow:
+    FULL PIPELINE:
     1. Read Input_Properties sheet
     2. Find rows with status = 'PENDING'
     3. Mark them as 'RUNNING'
-    4. Run comparison for each
-    5. Write results to V0_Comparison_Results
-    6. Update status to 'DONE' or 'FAILED'
+    4. SCRAPE: Scrape Amber + UHomes URLs → Raw_Scraped_Data
+    5. EXTRACT: Extract content → Content_Extraction
+    6. COMPARE: Run V0 comparison → V0_Comparison_Results
+    7. Update status to 'DONE' or 'FAILED'
     
     Returns:
         Dict with 'processed' count and 'message'
     """
+    import time
+    import random
     from src.sheets_manager import SheetsManager
     
     logger.info("="*60)
-    logger.info("PROCESSING PENDING PROPERTIES")
+    logger.info("FULL PIPELINE: SCRAPE → EXTRACT → COMPARE")
     logger.info("="*60)
     
     try:
@@ -1469,7 +1472,7 @@ def process_pending_properties() -> Dict[str, Any]:
         # Read Input_Properties
         input_df = sheets.read_sheet('Input_Properties')
         
-        # Find PENDING rows
+        # Find PENDING rows (case-insensitive)
         pending_df = input_df[input_df['Status'].str.upper() == 'PENDING']
         
         if len(pending_df) == 0:
@@ -1493,16 +1496,16 @@ def process_pending_properties() -> Dict[str, Any]:
         
         # Mark all pending as RUNNING
         for idx, row in pending_df.iterrows():
-            # Find the row number in sheet (idx is DataFrame index, add 2 for header + 1-indexing)
             sheet_row = idx + 2
             worksheet.update_cell(sheet_row, status_col_idx, 'RUNNING')
         
         logger.info("Marked all pending properties as RUNNING")
         
-        # Initialize comparator
-        comparator = V0PropertyComparison()
+        # Import scraper and extractor
+        from run_scraper_api_only import scrape_url_api_only
+        from run_extraction_step1 import ContentExtractor
         
-        # Process each property
+        # Process each property through full pipeline
         processed_count = 0
         failed_count = 0
         comparisons = []
@@ -1510,15 +1513,78 @@ def process_pending_properties() -> Dict[str, Any]:
         
         for idx, row in pending_df.iterrows():
             property_id = row['Property_ID']
+            amber_url = row.get('Amber_URL', '')
+            uhomes_url = row.get('Uhomes_URL', '') or row.get('UHomes_URL', '')
             sheet_row = idx + 2
             
             try:
-                logger.info(f"Processing {property_id}...")
+                logger.info(f"\n{'='*60}")
+                logger.info(f"PROCESSING: {property_id}")
+                logger.info(f"{'='*60}")
                 
                 # Store link
-                property_links[property_id] = row.get('Amber_URL', '')
+                property_links[property_id] = amber_url
                 
-                # Run comparison
+                # ========== STEP 1: SCRAPE ==========
+                logger.info(f"\n📥 STEP 1: SCRAPING {property_id}")
+                
+                scrape_success = 0
+                
+                # Scrape Amber
+                if amber_url:
+                    logger.info(f"  Scraping Amber: {amber_url}")
+                    success_amber, amber_data = scrape_url_api_only(amber_url, property_id, 'amber', sheets)
+                    if success_amber and amber_data:
+                        try:
+                            sheets.append_row('Raw_Scraped_Data', amber_data)
+                            scrape_success += 1
+                            logger.info(f"  ✅ Amber scraped and saved")
+                        except Exception as e:
+                            logger.error(f"  ❌ Error saving Amber data: {e}")
+                    else:
+                        logger.error(f"  ❌ Amber scraping failed")
+                
+                # Wait between scrapes
+                time.sleep(random.uniform(3, 5))
+                
+                # Scrape UHomes
+                if uhomes_url:
+                    logger.info(f"  Scraping UHomes: {uhomes_url}")
+                    success_uhomes, uhomes_data = scrape_url_api_only(uhomes_url, property_id, 'uhomes', sheets)
+                    if success_uhomes and uhomes_data:
+                        try:
+                            sheets.append_row('Raw_Scraped_Data', uhomes_data)
+                            scrape_success += 1
+                            logger.info(f"  ✅ UHomes scraped and saved")
+                        except Exception as e:
+                            logger.error(f"  ❌ Error saving UHomes data: {e}")
+                    else:
+                        logger.error(f"  ❌ UHomes scraping failed")
+                
+                if scrape_success < 2:
+                    raise Exception(f"Scraping incomplete: only {scrape_success}/2 platforms succeeded")
+                
+                # Wait before extraction
+                time.sleep(2)
+                
+                # ========== STEP 2: EXTRACT ==========
+                logger.info(f"\n📊 STEP 2: EXTRACTING {property_id}")
+                
+                extractor = ContentExtractor()
+                extract_success = extractor.extract_property_content(property_id)
+                
+                if not extract_success:
+                    raise Exception("Content extraction failed")
+                
+                logger.info(f"  ✅ Content extracted")
+                
+                # Wait before comparison
+                time.sleep(2)
+                
+                # ========== STEP 3: COMPARE ==========
+                logger.info(f"\n🔄 STEP 3: COMPARING {property_id}")
+                
+                comparator = V0PropertyComparison()
                 comparison = comparator.compare_property(property_id)
                 
                 if 'error' in comparison:
@@ -1527,6 +1593,8 @@ def process_pending_properties() -> Dict[str, Any]:
                 comparisons.append(comparison)
                 processed_count += 1
                 
+                logger.info(f"  ✅ Comparison complete")
+                
                 # Update status to DONE
                 worksheet.update_cell(sheet_row, status_col_idx, 'DONE')
                 if last_run_col_idx:
@@ -1534,7 +1602,11 @@ def process_pending_properties() -> Dict[str, Any]:
                 if error_col_idx:
                     worksheet.update_cell(sheet_row, error_col_idx, '')  # Clear any previous error
                 
-                logger.info(f"✅ {property_id} completed")
+                logger.info(f"\n✅ {property_id} COMPLETED SUCCESSFULLY")
+                
+                # Wait between properties
+                if idx < len(pending_df) - 1:
+                    time.sleep(random.uniform(3, 5))
                 
             except Exception as e:
                 failed_count += 1
@@ -1547,18 +1619,21 @@ def process_pending_properties() -> Dict[str, Any]:
                 if error_col_idx:
                     worksheet.update_cell(sheet_row, error_col_idx, error_msg)
                 
-                logger.error(f"❌ {property_id} failed: {error_msg}")
+                logger.error(f"\n❌ {property_id} FAILED: {error_msg}")
+                import traceback
+                traceback.print_exc()
         
         # Write all successful comparisons to results sheet
         if comparisons:
+            comparator = V0PropertyComparison()
             comparator.write_comparison_to_sheets(comparisons, property_links)
         
         message = f"Processed {processed_count} properties"
         if failed_count > 0:
             message += f", {failed_count} failed"
         
-        logger.info("="*60)
-        logger.info(f"COMPLETED: {message}")
+        logger.info("\n" + "="*60)
+        logger.info(f"PIPELINE COMPLETE: {message}")
         logger.info("="*60)
         
         return {
