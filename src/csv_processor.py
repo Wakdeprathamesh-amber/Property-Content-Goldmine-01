@@ -132,8 +132,8 @@ class CSVProcessor:
         property_ids = self.generate_property_ids(len(df))
         df.insert(0, 'Property_ID', property_ids)
         
-        # Add Status column
-        df['Status'] = 'pending'
+        # Add Status column (unified lifecycle: start as PENDING)
+        df['Status'] = 'PENDING'
         
         # Add Created_At timestamp
         df['Created_At'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')

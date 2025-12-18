@@ -20,13 +20,19 @@ The pipeline uses Google Sheets for data storage and visualization. All data flo
 - `Property_ID` - Unique identifier (e.g., P001, P002)
 - `Amber_URL` - Full Amber property URL
 - `Uhomes_URL` - Full UHomes property URL
-- `Status` - Processing status: 'pending', 'processing', 'scraped', 'partial', 'failed'
+- `Status` - Unified processing status (uppercase):
+  - `PENDING` → not yet processed
+  - `SCRAPING` → currently scraping Amber + UHomes
+  - `EXTRACTING` → extraction to `Content_Extraction` in progress
+  - `COMPARING` → V0 comparison in progress
+  - `DONE` → full pipeline complete (scrape + extract + compare)
+  - `FAILED` → pipeline failed (see `error_message` column if present)
 - `Created_At` - Timestamp when property was added
 
 **Usage:**
-1. Add new properties with `Status = 'pending'`
-2. Pipeline automatically processes pending properties
-3. Status updates automatically as pipeline progresses
+1. Add new properties with `Status = 'PENDING'` (or leave blank and let the pipeline set it)
+2. The pipeline (CLI or Google Sheets UI) automatically processes `PENDING` properties
+3. Status updates automatically through the lifecycle as the pipeline progresses
 
 **Example:**
 ```

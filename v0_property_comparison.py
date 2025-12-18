@@ -1214,12 +1214,14 @@ class V0PropertyComparison:
         logger.info("="*80)
         
         try:
-            # Get all properties
+            # Get all properties that have completed the full pipeline
             input_df = self.sheets.read_sheet('Input_Properties')
-            scraped_df = input_df[input_df['Status'] == 'scraped']
+            status_series = input_df['Status'].fillna('').astype(str).str.upper().str.strip()
+            ready_mask = status_series.isin(['DONE'])
+            scraped_df = input_df[ready_mask]
             
             if len(scraped_df) == 0:
-                logger.info("No scraped properties found")
+                logger.info("No completed properties found for comparison (Status != DONE)")
                 return []
             
             logger.info(f"Found {len(scraped_df)} properties to compare")
@@ -1529,13 +1531,13 @@ def process_pending_properties() -> Dict[str, Any]:
             pending_df = pending_df.head(max_properties)
 
         logger.info(f"Processing {len(pending_df)} PENDING properties")
-
-        # Mark all pending as RUNNING
+        
+        # Mark all pending as SCRAPING (unified lifecycle)
         for idx, row in pending_df.iterrows():
             sheet_row = idx + 2
-            worksheet.update_cell(sheet_row, status_col_idx, 'RUNNING')
+            worksheet.update_cell(sheet_row, status_col_idx, 'SCRAPING')
         
-        logger.info("Marked all pending properties as RUNNING")
+        logger.info("Marked all pending properties as SCRAPING")
         
         # Import scraper and extractor
         from run_scraper_api_only import scrape_url_api_only
@@ -1563,6 +1565,8 @@ def process_pending_properties() -> Dict[str, Any]:
                 
                 # ========== STEP 1: SCRAPE (Amber + UHomes in parallel) ==========
                 logger.info(f"\n📥 STEP 1: SCRAPING {property_id}")
+                # Update status to SCRAPING for this property
+                worksheet.update_cell(sheet_row, status_col_idx, 'SCRAPING')
                 
                 scrape_results: Dict[str, Any] = {}
                 
@@ -1617,6 +1621,7 @@ def process_pending_properties() -> Dict[str, Any]:
                         logger.error("  ❌ UHomes scraping failed")
 
                 if scrape_success < 2:
+                    # Keep unified status but capture the reason in error_message later
                     raise Exception(f"Scraping incomplete: only {scrape_success}/2 platforms succeeded")
                 
                 # Small pause before extraction to be gentle on Sheets/API
@@ -1624,6 +1629,7 @@ def process_pending_properties() -> Dict[str, Any]:
                 
                 # ========== STEP 2: EXTRACT ==========
                 logger.info(f"\n📊 STEP 2: EXTRACTING {property_id}")
+                worksheet.update_cell(sheet_row, status_col_idx, 'EXTRACTING')
                 
                 extractor = ContentExtractor()
                 extract_success = extractor.extract_property_content(property_id)
@@ -1638,6 +1644,7 @@ def process_pending_properties() -> Dict[str, Any]:
                 
                 # ========== STEP 3: COMPARE ==========
                 logger.info(f"\n🔄 STEP 3: COMPARING {property_id}")
+                worksheet.update_cell(sheet_row, status_col_idx, 'COMPARING')
                 
                 comparator = V0PropertyComparison()
                 comparison = comparator.compare_property(property_id)
@@ -1650,7 +1657,7 @@ def process_pending_properties() -> Dict[str, Any]:
                 
                 logger.info(f"  ✅ Comparison complete")
                 
-                # Update status to DONE
+                # Update status to DONE (full pipeline complete)
                 worksheet.update_cell(sheet_row, status_col_idx, 'DONE')
                 if last_run_col_idx:
                     worksheet.update_cell(sheet_row, last_run_col_idx, datetime.now().strftime('%Y-%m-%d %H:%M:%S'))

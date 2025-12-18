@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # import pandas as pd  # Not needed here - imported in sheets_manager
 
 def clear_all_extraction_data():
-    """Clear all old extraction data from Content_Extraction sheet"""
+    """Clear all old extraction + raw scraped data from sheets (keep headers)"""
     print("\n" + "="*80)
     print("STEP 1: CLEARING ALL OLD EXTRACTION DATA")
     print("="*80)
@@ -55,28 +55,40 @@ def clear_all_extraction_data():
         # Clear V0_Comparison_Results sheet (data rows only, keep headers)
         print("\n📋 Clearing V0_Comparison_Results sheet...")
         try:
-            comparison_df = sheets.read_sheet('V0_Comparison_Results')
+            # Work directly with the worksheet instead of going through pandas,
+            # so duplicated / blank headers don't break clearing.
+            worksheet = sheets.workbook.worksheet('V0_Comparison_Results')
+            all_values = worksheet.get_all_values()
+            total_rows = len(all_values)
             
-            if len(comparison_df) > 0:
-                row_count = len(comparison_df)
-                print(f"  Found {row_count} data rows in V0_Comparison_Results sheet")
-                
-                worksheet = sheets.workbook.worksheet('V0_Comparison_Results')
-                
-                # Clear data rows (row 4 onwards, keep 3 header rows)
-                # Get total rows
-                all_values = worksheet.get_all_values()
-                if len(all_values) > 3:
-                    # Clear from row 4 onwards
-                    worksheet.batch_clear([f'A4:Z{len(all_values)}'])
-                    print(f"  ✅ Cleared data rows (kept 3 header rows)")
-                else:
-                    print(f"  ℹ️ Only header rows exist")
+            if total_rows <= 3:
+                print("  ℹ️ Only header rows exist or sheet is empty")
             else:
-                print(f"  ℹ️ V0_Comparison_Results sheet is empty")
+                # Clear from row 4 onwards (keep first 3 header rows intact)
+                clear_range = f"A4:ZZ{total_rows}"
+                worksheet.batch_clear([clear_range])
+                print(f"  ✅ Cleared data rows from row 4 to {total_rows} (kept 3 header rows)")
         except Exception as e:
             print(f"  ⚠️ Could not clear V0_Comparison_Results: {e}")
             # This is okay - comparison will overwrite anyway
+
+        # Clear Raw_Scraped_Data sheet (data rows only, keep headers)
+        print("\n📋 Clearing Raw_Scraped_Data sheet...")
+        try:
+            raw_ws = sheets.workbook.worksheet('Raw_Scraped_Data')
+            raw_values = raw_ws.get_all_values()
+            raw_total_rows = len(raw_values)
+
+            if raw_total_rows <= 1:
+                print("  ℹ️ Raw_Scraped_Data already empty (no data rows)")
+            else:
+                # Assume first row is header, clear from row 2 down
+                clear_range = f"A2:ZZ{raw_total_rows}"
+                raw_ws.batch_clear([clear_range])
+                print(f"  ✅ Cleared raw scraped data rows from row 2 to {raw_total_rows} (kept header row)")
+        except Exception as e:
+            print(f"  ⚠️ Could not clear Raw_Scraped_Data: {e}")
+            # Scraping can still overwrite later
         
         print("\n✅ Clearing complete!")
         return True
@@ -139,10 +151,12 @@ def run_comparison_all():
         
         comparator = V0PropertyComparison()
         
-        # Get property links
+        # Get property links for properties that have completed the pipeline (Status == DONE)
         sheets = SheetsManager()
         input_df = sheets.read_sheet('Input_Properties')
-        scraped_df = input_df[input_df['Status'] == 'scraped']
+        status_series = input_df['Status'].fillna('').astype(str).str.upper().str.strip()
+        ready_mask = status_series.isin(['DONE'])
+        scraped_df = input_df[ready_mask]
         
         property_links = {}
         for idx, row in scraped_df.iterrows():

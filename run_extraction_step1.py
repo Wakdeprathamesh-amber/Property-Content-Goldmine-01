@@ -1761,13 +1761,16 @@ class ContentExtractor:
         logger.info("CONTENT EXTRACTION - Step 1 (NO SCORING)")
         logger.info("="*80)
         
-        # Get scraped properties
+        # Get properties that have raw data available (completed scrape step)
         try:
             input_df = self.sheets.read_sheet('Input_Properties')
-            scraped_df = input_df[input_df['Status'] == 'scraped']
+            status_series = input_df['Status'].fillna('').astype(str).str.upper().str.strip()
+            # Treat legacy 'SCRAPED' and new 'DONE' (full pipeline) as eligible for re-extraction
+            ready_mask = status_series.isin(['SCRAPED', 'DONE'])
+            scraped_df = input_df[ready_mask]
             
             if len(scraped_df) == 0:
-                logger.info("No scraped properties found")
+                logger.info("No properties found for extraction (Status not in [SCRAPED, DONE])")
                 return {'total': 0, 'success': 0, 'failed': 0}
             
             logger.info(f"Found {len(scraped_df)} properties to extract")

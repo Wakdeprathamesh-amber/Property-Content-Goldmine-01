@@ -62,7 +62,7 @@ trace_*.py
 *_ARCHIVE.md
 *_OLD.md
 
-# Backup files (optional - can commit if needed)
-# scraped_json_backup/
-# scraped_data_backup/
-# reports/
+# Backup files (kept locally, not committed)
+scraped_json_backup/
+scraped_data_backup/
+reports/

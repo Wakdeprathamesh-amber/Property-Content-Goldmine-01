@@ -53,9 +53,9 @@ Property-Content-Goldmine is a production-ready pipeline that:
    - `Property_ID` (e.g., P001)
    - `Amber_URL` 
    - `Uhomes_URL`
-   - `Status` (set to 'pending')
+   - `Status` (set to `PENDING`)
 
-6. **Run the pipeline**
+6. **Run the pipeline (full reset + recompute)**
    ```bash
    python3 clear_and_rerun_all.py
    ```
@@ -63,7 +63,7 @@ Property-Content-Goldmine is a production-ready pipeline that:
 
 ---
 
-## ☁️ Hosted Usage (Google Sheets + Render)
+## ☁️ Hosted Usage (Google Sheets + Render / ngrok)
 
 For internal users, you can run the **entire pipeline directly from Google Sheets** without using the CLI.
 
@@ -71,13 +71,13 @@ For internal users, you can run the **entire pipeline directly from Google Sheet
    - `Property_ID` (e.g., P005)
    - `Amber_URL`
    - `Uhomes_URL` (or `UHomes_URL`)
-   - `Status` = `PENDING`
+   - `Status` = `PENDING` (or leave blank and let the pipeline set it)
 2. In the Google Sheet, use the custom menu: **Amber AI → Run Comparison**.
-3. The backend (FastAPI app on Render) runs the full pipeline:
-   - **Scrape** → `Raw_Scraped_Data`
-   - **Extract** → `Content_Extraction`
-   - **Compare** → `V0_Comparison_Results`
-   - Update `Status` to `DONE` / `FAILED` and fill `error_message` / `last_run_at`.
+3. The backend (FastAPI app via Render/ngrok) runs the same full pipeline as the CLI:
+   - **SCRAPING** → `Raw_Scraped_Data`
+   - **EXTRACTING** → `Content_Extraction`
+   - **COMPARING** → `V0_Comparison_Results`
+   - Updates `Status` from `PENDING` → `SCRAPING` → `EXTRACTING` → `COMPARING` → `DONE` / `FAILED` and fills `error_message` / `last_run_at` if those columns exist.
 4. Check `V0_Comparison_Results` for the comparison output.
 
 See `DEPLOYMENT_GUIDE.md` for detailed deployment and Google Apps Script setup.
