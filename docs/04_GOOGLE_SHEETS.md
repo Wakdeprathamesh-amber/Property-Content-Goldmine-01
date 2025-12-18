@@ -173,7 +173,7 @@ These sheets are defined but not used in the current pipeline:
 4. `Exclusive_Features` - Not implemented
 5. `Section_Details` - Not implemented
 
-See [SHEETS_USAGE_ANALYSIS.md](../SHEETS_USAGE_ANALYSIS.md) for details.
+See [SHEETS_USAGE_ANALYSIS.md](SHEETS_USAGE_ANALYSIS.md) for details.
 
 ---
 

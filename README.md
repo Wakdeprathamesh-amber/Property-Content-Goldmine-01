@@ -175,7 +175,7 @@ Comprehensive documentation is available in the `docs/` folder:
 3. **`Content_Extraction`** - Extracted structured content
 4. **`V0_Comparison_Results`** - Side-by-side comparison results
 
-See [SHEETS_USAGE_ANALYSIS.md](SHEETS_USAGE_ANALYSIS.md) for details on which sheets are used.
+See [SHEETS_USAGE_ANALYSIS.md](docs/SHEETS_USAGE_ANALYSIS.md) for details on which sheets are used.
 
 ---
 
@@ -311,7 +311,7 @@ This project is proprietary and confidential.
 ## 📚 Additional Resources
 
 - [Code Review Report](CODE_REVIEW_REPORT.md) - Comprehensive code review
-- [Sheets Usage Analysis](SHEETS_USAGE_ANALYSIS.md) - Google Sheets usage guide
+- [Sheets Usage Analysis](docs/SHEETS_USAGE_ANALYSIS.md) - Google Sheets usage guide
 - [Documentation](docs/) - Detailed technical documentation
 
 ---
