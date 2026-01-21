@@ -79,7 +79,11 @@ class AmberAPIScraper:
         self.logger.info(f"Fetching Amber property data: {canonical_name}")
         
         try:
-            response = requests.get(api_url, timeout=30)
+            # Use rotating user agent for API requests
+            headers = {
+                'User-Agent': get_random_user_agent()
+            }
+            response = requests.get(api_url, headers=headers, timeout=30)
             response.raise_for_status()
             
             data = response.json()
@@ -173,10 +177,13 @@ class AmberAPIScraper:
         max_pages = 10  # Safety limit to prevent infinite loops
         
         try:
+            headers = {
+                'User-Agent': get_random_user_agent()
+            }
             while page <= max_pages:
                 # Add pagination parameter (use 'p' not 'page')
                 paginated_url = f"{api_url}?p={page}" if page > 1 else api_url
-                response = requests.get(paginated_url, timeout=30)
+                response = requests.get(paginated_url, headers=headers, timeout=30)
                 
                 if response.status_code == 200:
                     data = response.json()
@@ -218,34 +225,6 @@ class AmberAPIScraper:
         
         self.logger.info(f"✅ Successfully fetched {len(all_room_types)} room types total")
         return all_room_types
-    
-    def fetch_pricing_units(self, canonical_name: str) -> List[Dict[str, Any]]:
-        """
-        Fetch pricing units/tenancies from Amber API (DEPRECATED - use fetch_room_types instead)
-        
-        Args:
-            canonical_name: Property canonical name
-            
-        Returns:
-            List of pricing units with tenancy details
-        """
-        # Try pricing-units endpoint
-        api_url = f"{self.api_base_url}/{canonical_name}/pricing-units"
-        
-        self.logger.info(f"Fetching Amber pricing units: {canonical_name}")
-        
-        try:
-            response = requests.get(api_url, timeout=30)
-            if response.status_code == 200:
-                data = response.json()
-                self.logger.info(f"✅ Successfully fetched pricing units")
-                return data.get('data', []) if isinstance(data, dict) else data if isinstance(data, list) else []
-            else:
-                self.logger.warning(f"⚠️ Pricing units endpoint returned {response.status_code}, may not be available")
-                return []
-        except requests.exceptions.RequestException as e:
-            self.logger.warning(f"⚠️ Could not fetch pricing units: {e}")
-            return []
     
     def extract_links_from_html(self, html_content: str) -> List[str]:
         """Extract all links from HTML content"""

@@ -11,6 +11,9 @@ from pathlib import Path
 import os
 import json
 import base64
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class SheetsManager:
@@ -18,7 +21,7 @@ class SheetsManager:
     
     def __init__(self, 
                  credentials_file: str = 'credentials.json',
-                 spreadsheet_name: str = 'Property_Comparison_Data'):
+                 spreadsheet_name: str = None):
         """
         Initialize Google Sheets connection
         
@@ -28,10 +31,15 @@ class SheetsManager:
         
         Args:
             credentials_file: Path to credentials JSON file (for local dev)
-            spreadsheet_name: Name of the Google Sheet
+            spreadsheet_name: Name of the Google Sheet (defaults to DEV if not set)
         """
         self.credentials_file = credentials_file
-        self.spreadsheet_name = os.getenv('SPREADSHEET_NAME', spreadsheet_name)
+        # Default to DEV spreadsheet for safety (can be overridden via env var or parameter)
+        if spreadsheet_name is None:
+            from src.config import get_spreadsheet_name
+            self.spreadsheet_name = get_spreadsheet_name()
+        else:
+            self.spreadsheet_name = spreadsheet_name
         self.client = None
         self.workbook = None
         self._connected = False
@@ -64,12 +72,12 @@ class SheetsManager:
             
             # Open workbook
             try:
-                self.workbook = self.client.open(spreadsheet_name)
+                self.workbook = self.client.open(self.spreadsheet_name)
                 self._connected = True
-                print(f"✅ Connected to Google Sheet: {spreadsheet_name}")
+                print(f"✅ Connected to Google Sheet: {self.spreadsheet_name}")
             except gspread.SpreadsheetNotFound:
                 raise ValueError(
-                    f"Spreadsheet '{spreadsheet_name}' not found. "
+                    f"Spreadsheet '{self.spreadsheet_name}' not found. "
                     "Make sure you've shared it with the service account email."
                 )
             except Exception as e:
@@ -87,13 +95,15 @@ class SheetsManager:
     
     def read_sheet(self, 
                    sheet_name: str,
-                   as_dataframe: bool = True) -> pd.DataFrame | List[Dict]:
+                   as_dataframe: bool = True,
+                   expected_headers: List[str] = None) -> pd.DataFrame | List[Dict]:
         """
         Read data from a sheet
         
         Args:
             sheet_name: Name of the sheet tab
             as_dataframe: Return as pandas DataFrame (default) or list of dicts
+            expected_headers: Optional list of expected headers to handle duplicates
         
         Returns:
             DataFrame or list of dictionaries
@@ -103,7 +113,48 @@ class SheetsManager:
         
         try:
             worksheet = self.workbook.worksheet(sheet_name)
-            data = worksheet.get_all_records()
+            
+            # If expected_headers provided, use them to handle duplicate headers
+            if expected_headers:
+                try:
+                    data = worksheet.get_all_records(expected_headers=expected_headers)
+                except Exception:
+                    # Fallback to regular method if expected_headers fails
+                    data = worksheet.get_all_records()
+            else:
+                try:
+                    data = worksheet.get_all_records()
+                except gspread.exceptions.GSpreadException as e:
+                    # Handle duplicate headers by reading raw and deduplicating
+                    if 'duplicates' in str(e).lower():
+                        all_values = worksheet.get_all_values()
+                        if not all_values:
+                            data = []
+                        else:
+                            # Get headers and deduplicate
+                            headers = all_values[0]
+                            # Deduplicate headers by appending _1, _2, etc.
+                            seen = {}
+                            deduped_headers = []
+                            for h in headers:
+                                if h in seen:
+                                    seen[h] += 1
+                                    deduped_headers.append(f"{h}_{seen[h]}")
+                                else:
+                                    seen[h] = 0
+                                    deduped_headers.append(h)
+                            
+                            # Convert to records
+                            data = []
+                            for row in all_values[1:]:
+                                if any(row):  # Skip empty rows
+                                    record = {}
+                                    for i, header in enumerate(deduped_headers):
+                                        if i < len(row):
+                                            record[header] = row[i]
+                                    data.append(record)
+                    else:
+                        raise
             
             if as_dataframe:
                 if not data:
@@ -137,16 +188,64 @@ class SheetsManager:
         worksheet.update('A1', data)
         print(f"✅ Written {len(df)} rows to sheet '{sheet_name}'")
     
-    def append_row(self, sheet_name: str, row_data: List[Any]):
+    def append_row(self, sheet_name: str, row_data: List[Any], expected_headers: List[str] = None):
         """
         Append a single row to sheet
         
         Args:
             sheet_name: Name of the sheet tab
             row_data: List of values to append
+            expected_headers: Optional list of expected headers to validate against
         """
-        worksheet = self.workbook.worksheet(sheet_name)
-        worksheet.append_row(row_data)
+        try:
+            worksheet = self.workbook.worksheet(sheet_name)
+            
+            # Check if headers exist and validate data structure
+            existing_values = worksheet.get_all_values()
+            if len(existing_values) == 0:
+                # Sheet is empty, need to set up headers first
+                if expected_headers:
+                    logger.warning(f"Sheet '{sheet_name}' is empty. Setting up headers...")
+                    self.setup_headers(sheet_name, expected_headers)
+                else:
+                    raise ValueError(f"Sheet '{sheet_name}' is empty and no expected_headers provided")
+            else:
+                # Validate data structure matches headers
+                current_headers = existing_values[0]
+                if expected_headers and current_headers != expected_headers:
+                    logger.warning(f"Headers mismatch in '{sheet_name}'. Expected {len(expected_headers)} columns, found {len(current_headers)}")
+                    logger.warning(f"Updating headers to match expected structure...")
+                    self.setup_headers(sheet_name, expected_headers)
+                    # After updating, use expected headers for validation
+                    current_headers = expected_headers
+                
+                # Validate row data length matches header count
+                expected_col_count = len(current_headers) if current_headers else (len(expected_headers) if expected_headers else 0)
+                if expected_col_count == 0:
+                    raise ValueError(f"Cannot determine expected column count for '{sheet_name}'")
+                
+                if len(row_data) != expected_col_count:
+                    error_msg = (
+                        f"Data structure mismatch in '{sheet_name}': "
+                        f"Expected {expected_col_count} columns (headers), "
+                        f"but got {len(row_data)} values. "
+                        f"Headers: {current_headers[:5] if current_headers else 'N/A'}... "
+                        f"Data: {row_data[:5]}..."
+                    )
+                    logger.error(error_msg)
+                    raise ValueError(error_msg)
+            
+            worksheet.append_row(row_data)
+        except gspread.WorksheetNotFound:
+            # Sheet doesn't exist, create it with headers
+            if expected_headers:
+                logger.info(f"Sheet '{sheet_name}' not found. Creating with headers...")
+                self.create_sheet(sheet_name, rows=10000, cols=max(26, len(expected_headers) + 5))
+                self.setup_headers(sheet_name, expected_headers)
+                worksheet = self.workbook.worksheet(sheet_name)
+                worksheet.append_row(row_data)
+            else:
+                raise ValueError(f"Sheet '{sheet_name}' not found and no expected_headers provided")
     
     def append_rows(self, sheet_name: str, rows_data: List[List[Any]]):
         """
@@ -183,7 +282,9 @@ class SheetsManager:
                        search_col: str,
                        search_value: str,
                        update_col: str,
-                       update_value: Any):
+                       update_value: Any,
+                       condition_col: str = None,
+                       condition_value: Any = None):
         """
         Find a row by value and update a specific column
         
@@ -193,6 +294,11 @@ class SheetsManager:
             search_value: Value to search for
             update_col: Column name to update
             update_value: New value
+            condition_col: Optional column to check before updating (for atomic updates)
+            condition_value: Expected value in condition_col (only update if matches)
+            
+        Returns:
+            bool: True if update was successful, False if condition not met or value not found
         """
         worksheet = self.workbook.worksheet(sheet_name)
         
@@ -202,6 +308,12 @@ class SheetsManager:
         try:
             search_col_idx = headers.index(search_col) + 1
             update_col_idx = headers.index(update_col) + 1
+            condition_col_idx = None
+            if condition_col:
+                try:
+                    condition_col_idx = headers.index(condition_col) + 1
+                except ValueError:
+                    logger.warning(f"Condition column '{condition_col}' not found, proceeding without condition check")
         except ValueError as e:
             raise ValueError(f"Column not found: {e}")
         
@@ -209,11 +321,23 @@ class SheetsManager:
         cell = worksheet.find(search_value)
         
         if cell:
+            # If condition is specified, check it before updating (atomic operation)
+            if condition_col_idx and condition_value is not None:
+                current_value = worksheet.cell(cell.row, condition_col_idx).value
+                if str(current_value).strip().upper() != str(condition_value).strip().upper():
+                    logger.debug(
+                        f"Condition not met: {condition_col}={current_value} (expected {condition_value}), "
+                        f"skipping update for {search_col}={search_value}"
+                    )
+                    return False
+            
             # Update the corresponding cell in the update column
             worksheet.update_cell(cell.row, update_col_idx, update_value)
-            print(f"✅ Updated {search_col}={search_value}, set {update_col}={update_value}")
+            logger.info(f"✅ Updated {search_col}={search_value}, set {update_col}={update_value}")
+            return True
         else:
-            print(f"⚠️ Value '{search_value}' not found in column '{search_col}'")
+            logger.warning(f"⚠️ Value '{search_value}' not found in column '{search_col}'")
+            return False
     
     def get_sheet_names(self) -> List[str]:
         """Get list of all sheet names in workbook"""
@@ -235,15 +359,33 @@ class SheetsManager:
         except gspread.exceptions.APIError as e:
             print(f"⚠️ Sheet '{sheet_name}' might already exist: {e}")
     
-    def setup_headers(self, sheet_name: str, headers: List[str]):
+    def setup_headers(self, sheet_name: str, headers: List[str], create_if_missing: bool = True):
         """
         Set up column headers in a sheet
         
         Args:
             sheet_name: Name of the sheet tab
             headers: List of column header names
+            create_if_missing: Create sheet if it doesn't exist (default True)
         """
-        worksheet = self.workbook.worksheet(sheet_name)
+        try:
+            worksheet = self.workbook.worksheet(sheet_name)
+        except gspread.exceptions.WorksheetNotFound:
+            if create_if_missing:
+                print(f"  Creating sheet '{sheet_name}'...")
+                worksheet = self.create_sheet(sheet_name, rows=1000, cols=max(26, len(headers) + 5))
+                # If create_sheet returned None (sheet already exists), try to get it again
+                if worksheet is None:
+                    try:
+                        worksheet = self.workbook.worksheet(sheet_name)
+                    except gspread.exceptions.WorksheetNotFound:
+                        raise ValueError(f"Could not create or access sheet '{sheet_name}'")
+            else:
+                raise
+        
+        if worksheet is None:
+            raise ValueError(f"Worksheet '{sheet_name}' is None - cannot set headers")
+        
         worksheet.update('A1', [headers])
         print(f"✅ Set up {len(headers)} headers in sheet '{sheet_name}'")
 

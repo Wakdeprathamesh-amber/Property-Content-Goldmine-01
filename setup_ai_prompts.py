@@ -12,6 +12,12 @@ Options:
 """
 
 import sys
+import os
+
+# Default to DEV spreadsheet for development/testing
+if not os.getenv('SPREADSHEET_NAME'):
+    os.environ['SPREADSHEET_NAME'] = 'Property_Comparison_Data_DEV'
+
 import pandas as pd
 from src.sheets_manager import SheetsManager
 from src.utils.ai_analyzer import AIAnalyzer

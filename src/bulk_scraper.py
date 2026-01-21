@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from src.sheets_manager import SheetsManager
 from src.scrapers.scraper_factory import ScraperFactory
 from src.utils.logger import setup_logger
+from src.utils.rate_limiter import AdaptiveRateLimiter
 
 # Load environment variables
 load_dotenv()
@@ -24,7 +25,7 @@ class BulkScraper:
     """Bulk scrape properties from Google Sheets"""
     
     def __init__(self, prefer_api: bool = True, use_playwright: bool = False, 
-                 delay_min: int = 5, delay_max: int = 10):
+                 delay_min: int = 5, delay_max: int = 10, use_adaptive: bool = True):
         """
         Initialize bulk scraper
         
@@ -33,6 +34,7 @@ class BulkScraper:
             use_playwright: Use Playwright for UHomes instead of Selenium (default: False)
             delay_min: Minimum delay between requests in seconds (default: 5)
             delay_max: Maximum delay between requests in seconds (default: 10)
+            use_adaptive: Use adaptive rate limiting (default: True)
         """
         self.logger = setup_logger(self.__class__.__name__)
         self.sheets = SheetsManager()
@@ -40,9 +42,18 @@ class BulkScraper:
         # Initialize scraper factory (uses API scrapers by default, Firecrawl as fallback)
         self.scraper_factory = ScraperFactory(prefer_api=prefer_api, use_playwright=use_playwright)
         
-        # Rate limiting delays
-        self.delay_min = delay_min
-        self.delay_max = delay_max
+        # Rate limiting - use adaptive if enabled, otherwise use fixed delays
+        if use_adaptive:
+            self.rate_limiter = AdaptiveRateLimiter(
+                initial_min=delay_min,
+                initial_max=delay_max
+            )
+            self.delay_min = delay_min  # Keep for backward compatibility
+            self.delay_max = delay_max  # Keep for backward compatibility
+        else:
+            self.rate_limiter = None
+            self.delay_min = delay_min
+            self.delay_max = delay_max
         
         # Create backup directory for full markdown files
         from pathlib import Path
@@ -53,7 +64,14 @@ class BulkScraper:
         self.json_backup_dir = Path('scraped_json_backup')
         self.json_backup_dir.mkdir(exist_ok=True)
         
-        self.logger.info(f"✅ Bulk scraper initialized (API scrapers preferred, delays: {delay_min}-{delay_max}s)")
+        if use_adaptive:
+            self.logger.info(
+                f"✅ Bulk scraper initialized (API scrapers preferred, adaptive delays: {delay_min}-{delay_max}s)"
+            )
+        else:
+            self.logger.info(
+                f"✅ Bulk scraper initialized (API scrapers preferred, fixed delays: {delay_min}-{delay_max}s)"
+            )
     
     def _save_full_markdown(self, property_id: str, platform: str, markdown: str):
         """Save full markdown to local file as backup"""
@@ -77,9 +95,12 @@ class BulkScraper:
     
     def _wait_between_requests(self):
         """Wait random delay between requests to avoid rate limiting"""
-        delay = random.uniform(self.delay_min, self.delay_max)
-        self.logger.info(f"  ⏳ Waiting {delay:.1f} seconds to avoid rate limiting...")
-        time.sleep(delay)
+        if self.rate_limiter:
+            self.rate_limiter.wait()
+        else:
+            delay = random.uniform(self.delay_min, self.delay_max)
+            self.logger.info(f"  ⏳ Waiting {delay:.1f} seconds to avoid rate limiting...")
+            time.sleep(delay)
     
     def scrape_url(self, url: str, property_id: str, platform: str) -> Tuple[bool, List[Any]]:
         """
@@ -106,7 +127,17 @@ class BulkScraper:
             if not result.get('success', False) or 'markdown' not in result:
                 error_msg = result.get('error', 'Unknown error')
                 self.logger.error(f"❌ Scraping failed for {url}: {error_msg}")
-                return False, {}
+                
+                # Check for rate limiting
+                if self.rate_limiter and self._is_rate_limit_error(error_msg):
+                    self.rate_limiter.on_rate_limit(platform=platform)
+                
+                # Always return a list for scraped_data to match type hints and callers
+                return False, []
+            
+            # Success - notify rate limiter
+            if self.rate_limiter:
+                self.rate_limiter.on_success()
             
             # Extract data
             markdown = result.get('markdown', '')
@@ -143,20 +174,37 @@ class BulkScraper:
             # Prepare data for sheet (truncate markdown to fit Google Sheets 50k limit)
             markdown_truncated = markdown[:45000] if len(markdown) > 45000 else markdown
             
-            # Prepare raw JSON for storage (truncate if too large)
+            # Prepare raw JSON for storage (truncate if too large) - FIXED: Safe truncation
             raw_json_str = ''
             if raw_json:
                 try:
                     raw_json_str = json.dumps(raw_json, ensure_ascii=False)
-                    # Truncate to 45k chars for Google Sheets limit (but keep valid JSON)
                     if len(raw_json_str) > 45000:
-                        # Try to truncate at a safe point (end of a key-value pair)
-                        truncated = raw_json_str[:44700]  # Leave room for closing brace
-                        # Find last complete key-value pair
+                        # FIXED: Truncate at valid JSON boundaries to prevent invalid JSON
+                        truncated = raw_json_str[:44700]
+                        
+                        # Find last valid JSON boundary (comma, closing brace, or closing bracket)
                         last_comma = truncated.rfind(',')
-                        if last_comma > 44000:  # If we found a comma near the end
-                            truncated = truncated[:last_comma]
-                        raw_json_str = truncated + '..."truncated":true}'
+                        last_brace = truncated.rfind('}')
+                        last_bracket = truncated.rfind(']')
+                        
+                        # Find the safest cut point (prefer closing structures)
+                        safe_cut_points = [p for p in [last_brace, last_bracket, last_comma] if p > 40000]
+                        
+                        if safe_cut_points:
+                            safe_cut = max(safe_cut_points)
+                            truncated = truncated[:safe_cut]
+                            # Ensure we close any open structures
+                            if truncated.rstrip().endswith(','):
+                                truncated = truncated.rstrip().rstrip(',')
+                            # Add closing brace if needed
+                            if not truncated.rstrip().endswith('}') and not truncated.rstrip().endswith(']'):
+                                truncated += '}'
+                            raw_json_str = truncated + '..."truncated":true}'
+                        else:
+                            # Fallback: just truncate and add marker (may create invalid JSON but won't crash)
+                            raw_json_str = raw_json_str[:44700] + '..."truncated":true}'
+                        
                         self.logger.warning(f"  ⚠️ JSON truncated to fit Google Sheets (original: {len(json.dumps(raw_json, ensure_ascii=False)):,} chars)")
                 except Exception as e:
                     self.logger.warning(f"  ⚠️ Could not serialize JSON: {e}")
@@ -228,7 +276,8 @@ class BulkScraper:
             
         except Exception as e:
             self.logger.error(f"❌ Error scraping {url}: {e}")
-            return False, {}
+            # Return a consistent empty list on error so callers don't need to special-case types
+            return False, []
     
     def process_property(self, property_row: pd.Series) -> bool:
         """
@@ -365,6 +414,15 @@ class BulkScraper:
         self.logger.info(f"Total properties: {stats['total']}")
         self.logger.info(f"✅ Successfully scraped: {stats['success']}")
         self.logger.info(f"❌ Failed: {stats['failed']}")
+        
+        # Log rate limiter stats if using adaptive
+        if self.rate_limiter:
+            limiter_stats = self.rate_limiter.get_stats()
+            self.logger.info(f"Rate Limiter Stats:")
+            self.logger.info(f"  Current delays: {limiter_stats['delay_min']}-{limiter_stats['delay_max']}s")
+            self.logger.info(f"  Rate limits detected: {limiter_stats['rate_limit_count']}")
+            self.logger.info(f"  Rate limit rate: {limiter_stats['rate_limit_rate']:.2%}")
+        
         self.logger.info("="*80)
         
         return stats

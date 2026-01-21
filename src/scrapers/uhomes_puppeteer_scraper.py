@@ -10,6 +10,7 @@ import time
 from typing import Dict, Any, Optional, List
 from html.parser import HTMLParser
 from src.utils.logger import setup_logger
+from src.utils.user_agent_rotator import get_random_user_agent
 
 # Try to import Selenium first, fallback to Playwright
 try:
@@ -81,28 +82,33 @@ class UHomesPuppeteerScraper:
         Returns:
             Extracted hData from window.__NUXT__
         """
+        driver = None  # Initialize outside loop to ensure cleanup across retries
         for attempt in range(max_retries + 1):
-            driver = None
             try:
-                # Setup Chrome options
-                chrome_options = Options()
-                chrome_options.add_argument('--headless=new')  # Use new headless mode
-                chrome_options.add_argument('--no-sandbox')
-                chrome_options.add_argument('--disable-dev-shm-usage')
-                chrome_options.add_argument('--disable-gpu')
-                chrome_options.add_argument('--disable-blink-features=AutomationControlled')
-                chrome_options.add_argument('--window-size=1920,1080')
-                chrome_options.add_argument('--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
-                
-                # Try to use system Chrome if available (macOS)
-                import platform
-                if platform.system() == 'Darwin':  # macOS
-                    chrome_options.binary_location = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-                
-                # Create driver with service
-                from selenium.webdriver.chrome.service import Service
-                service = Service()
-                driver = webdriver.Chrome(service=service, options=chrome_options)
+                # Only create new driver if we don't have one (or previous one failed)
+                if driver is None:
+                    # Setup Chrome options
+                    chrome_options = Options()
+                    chrome_options.add_argument('--headless=new')  # Use new headless mode
+                    chrome_options.add_argument('--no-sandbox')
+                    chrome_options.add_argument('--disable-dev-shm-usage')
+                    chrome_options.add_argument('--disable-gpu')
+                    chrome_options.add_argument('--disable-blink-features=AutomationControlled')
+                    chrome_options.add_argument('--window-size=1920,1080')
+                    # Use rotating user agent to avoid detection
+                    user_agent = get_random_user_agent()
+                    chrome_options.add_argument(f'--user-agent={user_agent}')
+                    self.logger.debug(f"Using user agent: {user_agent[:50]}...")
+                    
+                    # Try to use system Chrome if available (macOS)
+                    import platform
+                    if platform.system() == 'Darwin':  # macOS
+                        chrome_options.binary_location = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+                    
+                    # Create driver with service
+                    from selenium.webdriver.chrome.service import Service
+                    service = Service()
+                    driver = webdriver.Chrome(service=service, options=chrome_options)
                 driver.set_page_load_timeout(90)  # Increased timeout
                 driver.implicitly_wait(10)
                 
@@ -293,6 +299,19 @@ class UHomesPuppeteerScraper:
                 return h_data
                 
             except (TimeoutException, WebDriverException) as e:
+                # Clean up driver before retry
+                if driver:
+                    try:
+                        driver.quit()
+                        driver = None
+                    except Exception as cleanup_err:
+                        self.logger.warning(f"Error cleaning up driver before retry: {cleanup_err}")
+                        try:
+                            driver.close()
+                        except:
+                            pass
+                        driver = None
+                
                 if attempt < max_retries:
                     self.logger.warning(f"Attempt {attempt + 1} failed: {e}. Retrying...")
                     time.sleep(5)  # Wait before retry
@@ -300,6 +319,19 @@ class UHomesPuppeteerScraper:
                 else:
                     raise Exception(f"Failed after {max_retries + 1} attempts: {e}")
             except Exception as e:
+                # Clean up driver before retry
+                if driver:
+                    try:
+                        driver.quit()
+                        driver = None
+                    except Exception as cleanup_err:
+                        self.logger.warning(f"Error cleaning up driver before retry: {cleanup_err}")
+                        try:
+                            driver.close()
+                        except:
+                            pass
+                        driver = None
+                
                 if attempt < max_retries:
                     self.logger.warning(f"Attempt {attempt + 1} failed: {e}. Retrying...")
                     time.sleep(5)
@@ -307,11 +339,21 @@ class UHomesPuppeteerScraper:
                 else:
                     raise
             finally:
+                # CRITICAL FIX: Always clean up driver, even in retry scenarios
+                # This ensures cleanup even if we return successfully
                 if driver:
                     try:
                         driver.quit()
-                    except:
-                        pass  # Ignore errors when closing
+                        self.logger.debug("Driver cleaned up successfully in finally block")
+                        driver = None
+                    except Exception as cleanup_error:
+                        self.logger.warning(f"Error during driver cleanup in finally: {cleanup_error}")
+                        # Force cleanup if normal quit fails
+                        try:
+                            driver.close()
+                        except:
+                            pass
+                        driver = None
     
     def extract_nuxt_data_playwright(self, url: str) -> Dict[str, Any]:
         """
@@ -1027,12 +1069,29 @@ class UHomesPuppeteerScraper:
             
         except Exception as e:
             self.logger.error(f"❌ Scraping failed: {e}")
+            # FIXED: Standardized error response format
             return {
                 'success': False,
                 'url': url,
                 'error': str(e),
                 'error_type': type(e).__name__,
-                'scraper': 'uhomes_puppeteer'
+                'scraper': 'uhomes_puppeteer',
+                'markdown': '',  # Provide empty defaults for consistency
+                'html': '',
+                'metadata': {
+                    'title': '',
+                    'description': '',
+                    'images': [],
+                    'links': [],
+                    'videos': [],
+                    'virtual_tours': [],
+                    'room_types': [],
+                    'hero_features': {},
+                    'payment_details': {},
+                    'offers': [],
+                    'nearby_properties': [],
+                    'source_url': url
+                }
             }
 
 

@@ -1,12 +1,25 @@
 # Google Sheets Guide
 
-This document explains the Google Sheets structure and how to use it.
+This document explains the Google Sheets structure, DEV vs PROD environments, and how to use the sheets.
+
+---
+
+## DEV vs PROD Environments
+
+The codebase uses two separate Google Sheets:
+
+- **`Property_Comparison_Data_DEV`** - Development/Testing environment (default)
+- **`Property_Comparison_Data`** - Production environment
+
+**All development and testing should happen in DEV. Only move to PROD when everything is tested and verified.**
+
+See [DEV_PROD_WORKFLOW.md](DEV_PROD_WORKFLOW.md) for detailed workflow instructions.
 
 ---
 
 ## Overview
 
-The pipeline uses Google Sheets for data storage and visualization. All data flows through 4 main sheets.
+The pipeline uses Google Sheets for data storage and visualization. All data flows through 4 main sheets plus comparison sheets for each competitor.
 
 ---
 

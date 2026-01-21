@@ -1,6 +1,8 @@
 # Deployment Guide - Property Comparison Tool
 
-This guide covers deploying the Property Comparison API to Render and setting up Google Sheets for user access.
+This guide covers deploying the Property Comparison API to **AWS** (EC2/ECS/Lambda) and setting up Google Sheets for user access.
+
+**Note:** This guide focuses on AWS deployment. For Render deployment (legacy), see the archived section below.
 
 ---
 
@@ -9,7 +11,7 @@ This guide covers deploying the Property Comparison API to Render and setting up
 **Architecture:**
 ```
 ┌─────────────────────┐      ┌──────────────────────┐      ┌─────────────────────┐
-│   Google Sheet      │      │    Render API        │      │   Google Sheet      │
+│   Google Sheet      │      │    AWS API            │      │   Google Sheet      │
 │  (Input_Properties) │ ───▶ │  /run-comparison     │ ───▶ │ (V0_Comparison_     │
 │  - Add URLs         │      │  - Process PENDING   │      │    Results)         │
 │  - Set PENDING      │      │  - Run AI analysis   │      │  - View results     │
@@ -53,8 +55,8 @@ Ensure your `Input_Properties` sheet has these columns:
 // Amber Property Comparison - Apps Script
 // ============================================
 
-// CONFIGURATION - Update these values after Render deployment
-const RENDER_URL = 'https://your-app-name.onrender.com/run-comparison-json';
+// CONFIGURATION - Update these values after AWS deployment
+const API_URL = 'https://your-api-url.aws.com/run-comparison-json';
 const SHARED_SECRET = 'your-shared-secret-here';
 
 /**
@@ -152,14 +154,14 @@ function checkHealth() {
     }
     
   } catch (error) {
-    ui.alert('❌ API Unreachable', `Error: ${error.message}\n\nMake sure the Render service is running.`, ui.ButtonSet.OK);
+    ui.alert('❌ API Unreachable', `Error: ${error.message}\n\nMake sure the AWS service is running. Check CloudWatch logs for details.`, ui.ButtonSet.OK);
   }
 }
 ```
 
 5. **Update the configuration** at the top:
-   - `RENDER_URL`: Your Render app URL (e.g., `https://amber-property-comparison.onrender.com/run-comparison-json`)
-   - `SHARED_SECRET`: Same secret you set in Render environment variables
+   - `API_URL`: Your AWS API URL (e.g., `https://api.yourdomain.com/run-comparison-json`)
+   - `SHARED_SECRET`: Same secret you set in AWS Secrets Manager or environment variables
 
 6. Click **Save** (Ctrl+S / Cmd+S)
 
@@ -267,13 +269,14 @@ curl -X POST "https://your-app.onrender.com/run-comparison?secret=your-secret"
 ## Troubleshooting
 
 ### "API Unreachable" Error
-- Check if Render service is running (free tier sleeps after 15 min)
-- First request may take 30-60 seconds to wake up the service
+- Check if AWS service is running (check CloudWatch logs)
+- Verify security group allows HTTP/HTTPS traffic
+- Check Application Load Balancer health checks
 - Try `Amber AI → Check API Health` first
 
 ### "Unauthorized" Error
 - Verify `SHARED_SECRET` matches in both:
-  - Render environment variables
+  - AWS environment variables / Secrets Manager
   - Apps Script configuration
 
 ### "No pending properties" Message
@@ -299,17 +302,24 @@ curl -X POST "https://your-app.onrender.com/run-comparison?secret=your-secret"
 | `OPENAI_API_KEY` | If using OpenAI | Your OpenAI API key |
 | `OPENAI_MODEL` | If using OpenAI | Model name (default: `gpt-4o`) |
 | `ANTHROPIC_API_KEY` | If using Anthropic | Your Anthropic API key |
-| `GOOGLE_CREDENTIALS_BASE64` | Yes (Render) | Base64-encoded service account JSON |
+| `GOOGLE_CREDENTIALS_BASE64` | Yes (Lambda) | Base64-encoded service account JSON |
+| `GOOGLE_CREDENTIALS_PATH` | Yes (EC2/ECS) | Path to credentials.json file |
 | `SPREADSHEET_NAME` | No | Sheet name (default: `Property_Comparison_Data`) |
+| `DELAY_MIN` | No | Initial minimum delay (default: 5) |
+| `DELAY_MAX` | No | Initial maximum delay (default: 10) |
+| `AWS_REGION` | No | AWS region (default: us-east-1) |
 
 ---
 
 ## Security Notes
 
-1. **Keep SHARED_SECRET secure** - Don't share it publicly
-2. **Rotate secrets periodically** - Update both Render and Apps Script
+1. **Keep SHARED_SECRET secure** - Store in AWS Secrets Manager, don't share publicly
+2. **Rotate secrets periodically** - Update both AWS and Apps Script
 3. **Service account permissions** - Only share the spreadsheet with the service account email
-4. **API keys** - Never commit API keys to git
+4. **API keys** - Store in AWS Secrets Manager, never commit to git
+5. **IAM Roles** - Use IAM roles for ECS/EC2 instead of access keys when possible
+6. **VPC Security** - Use private subnets for ECS tasks, only ALB in public subnet
+7. **Rate Limiting** - Adaptive rate limiting enabled by default, monitors and adjusts automatically
 
 ---
 
@@ -318,11 +328,72 @@ curl -X POST "https://your-app.onrender.com/run-comparison?secret=your-secret"
 - [ ] Google Sheet has `Input_Properties` with required columns
 - [ ] Google Sheet has `Content_Extraction` with scraped data
 - [ ] Service account has edit access to the spreadsheet
-- [ ] Credentials encoded as base64
-- [ ] Render service deployed with all env vars
+- [ ] Credentials stored in AWS Secrets Manager or S3 (or base64 for Lambda)
+- [ ] AWS service deployed (ECS/EC2/Lambda) with all env vars
+- [ ] Security groups configured (allow HTTP/HTTPS)
+- [ ] CloudWatch alarms set up for monitoring
 - [ ] Apps Script added with correct URL and secret
 - [ ] Tested `Check API Health` from sheet menu
 - [ ] Tested with one PENDING property
+- [ ] Verified adaptive rate limiting is working (check logs)
+
+---
+
+## AWS-Specific Considerations
+
+### ECS Fargate Deployment
+
+**Recommended Configuration:**
+- **Memory:** 2GB (minimum), 4GB (recommended)
+- **CPU:** 1 vCPU (minimum), 2 vCPU (recommended)
+- **Task Count:** 1-5 tasks (auto-scaling based on load)
+- **Health Check:** `/health` endpoint, 30s interval
+
+**Auto-Scaling:**
+- Scale based on CPU utilization (target: 70%)
+- Scale based on memory utilization (target: 80%)
+- Scale based on request count (target: 100 requests/minute per task)
+
+### EC2 Deployment
+
+**Recommended Instance Types:**
+- **t3.medium:** 2 vCPU, 4GB RAM - Good for low-medium volume
+- **t3.large:** 2 vCPU, 8GB RAM - Good for medium-high volume
+- **m5.large:** 2 vCPU, 8GB RAM - Better performance, higher cost
+
+**Security:**
+- Use security groups to restrict access
+- Place instances in private subnets
+- Use Application Load Balancer in public subnet
+- Enable CloudWatch monitoring
+
+### Lambda Deployment
+
+**Limitations:**
+- 15-minute timeout limit
+- Cold starts may cause delays
+- Memory limits (up to 10GB)
+- Not recommended for high-volume scraping
+
+**Configuration:**
+- **Memory:** 2048MB (minimum for Selenium)
+- **Timeout:** 900 seconds (15 minutes)
+- **Environment Variables:** Use Secrets Manager for sensitive data
+
+### CloudWatch Monitoring
+
+**Key Metrics to Monitor:**
+- Rate limit events (from adaptive rate limiter)
+- API response times
+- Error rates (4xx, 5xx)
+- Memory/CPU utilization
+- Request count
+
+**Alarms:**
+- Rate limit frequency > 10/hour
+- Error rate > 5%
+- Response time > 30 seconds
+- Memory utilization > 90%
 
 ---
 

@@ -9,6 +9,10 @@ import os
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Default to DEV spreadsheet for development/testing
+if not os.getenv('SPREADSHEET_NAME'):
+    os.environ['SPREADSHEET_NAME'] = 'Property_Comparison_Data_DEV'
+
 # Import pandas only when needed (through sheets_manager)
 # import pandas as pd  # Not needed here - imported in sheets_manager
 

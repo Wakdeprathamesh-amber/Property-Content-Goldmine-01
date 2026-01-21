@@ -12,9 +12,15 @@ from typing import Dict, Any, List
 from datetime import datetime
 from pathlib import Path
 
+# Default to DEV spreadsheet for development/testing
+import os
+if not os.getenv('SPREADSHEET_NAME'):
+    os.environ['SPREADSHEET_NAME'] = 'Property_Comparison_Data_DEV'
+
 from src.sheets_manager import SheetsManager
 from src.rule_based_extractor import RuleBasedExtractor
 from src.utils.logger import setup_logger
+from src.utils.ai_analyzer import AIAnalyzer
 
 logger = setup_logger("ExtractionStep1")
 
@@ -22,14 +28,29 @@ logger = setup_logger("ExtractionStep1")
 class ContentExtractor:
     """Extract and store content in sheets without scoring"""
     
-    def __init__(self):
+    def __init__(self, use_ai_validation: bool = True):
         self.sheets = SheetsManager()
         self.rule_extractor = RuleBasedExtractor()
-        logger.info("✅ Content Extractor initialized")
+        self.use_ai_validation = use_ai_validation
+        self.ai_analyzer = None
+        
+        # Initialize AI analyzer only if validation is enabled
+        if self.use_ai_validation:
+            try:
+                self.ai_analyzer = AIAnalyzer()
+                logger.info("✅ Content Extractor initialized with AI validation")
+            except Exception as e:
+                logger.warning(f"⚠️ AI validation requested but failed to initialize: {e}")
+                logger.warning("⚠️ Continuing with rule-based extraction only")
+                self.use_ai_validation = False
+                self.ai_analyzer = None
+        else:
+            logger.info("✅ Content Extractor initialized (rule-based only)")
     
     def extract_property_content(self, property_id: str) -> bool:
         """
         Extract content for a single property and store in sheets
+        Supports multiple competitors (not just UHomes)
         
         Args:
             property_id: Property ID (e.g., 'P001')
@@ -42,27 +63,64 @@ class ContentExtractor:
         logger.info(f"{'='*80}")
         
         try:
-            # Get scraped data
+            # Get scraped data for this property
             raw_df = self.sheets.read_sheet('Raw_Scraped_Data')
-            property_data = raw_df[raw_df['Property_ID'] == property_id]
             
-            if len(property_data) != 2:
-                logger.error(f"Expected 2 rows (Amber + Uhomes), found {len(property_data)}")
+            # Handle empty sheet
+            if len(raw_df) == 0:
+                logger.error(f"Raw_Scraped_Data sheet is empty")
                 return False
             
-            # Extract Amber content
-            amber_row = property_data[property_data['Platform'] == 'amber'].iloc[0]
-            amber_success = self._extract_platform_content(property_id, amber_row, 'amber')
+            # Check required columns
+            if 'Property_ID' not in raw_df.columns or 'Platform' not in raw_df.columns:
+                logger.error(f"Raw_Scraped_Data sheet missing required columns (Property_ID, Platform)")
+                return False
             
-            # Extract UHomes content
-            uhomes_row = property_data[property_data['Platform'] == 'uhomes'].iloc[0]
-            uhomes_success = self._extract_platform_content(property_id, uhomes_row, 'uhomes')
+            property_data = raw_df[raw_df['Property_ID'] == property_id]
             
-            if amber_success and uhomes_success:
-                logger.info(f"✅ {property_id} content extraction complete")
+            if len(property_data) == 0:
+                logger.error(f"No scraped data found for {property_id}")
+                return False
+            
+            # Get all platforms scraped for this property (normalize to lowercase)
+            platforms_raw = property_data['Platform'].unique().tolist()
+            platforms = [str(p).lower() for p in platforms_raw]
+            logger.info(f"Found {len(platforms)} platforms: {platforms}")
+            
+            # Must have at least Amber (case-insensitive check)
+            if 'amber' not in platforms:
+                logger.error(f"No Amber data found for {property_id}")
+                return False
+            
+            success_count = 0
+            total = len(platforms)
+            
+            # Extract content for each platform
+            # Match platform names case-insensitively
+            for platform in platforms:
+                # Find matching row (case-insensitive)
+                platform_row = None
+                for idx, row in property_data.iterrows():
+                    if str(row['Platform']).lower() == platform:
+                        platform_row = row
+                        break
+                
+                if platform_row is None:
+                    logger.warning(f"  ⚠️ Could not find row for platform '{platform}' (case mismatch?)")
+                    continue
+                
+                success = self._extract_platform_content(property_id, platform_row, platform)
+                if success:
+                    success_count += 1
+            
+            if success_count == total:
+                logger.info(f"✅ {property_id} content extraction complete ({success_count}/{total} platforms)")
                 return True
+            elif success_count > 0:
+                logger.warning(f"⚠️ {property_id} content extraction partial ({success_count}/{total} platforms)")
+                return True  # Partial success is still success
             else:
-                logger.warning(f"⚠️ {property_id} content extraction incomplete")
+                logger.error(f"❌ {property_id} content extraction failed")
                 return False
                 
         except Exception as e:
@@ -78,7 +136,7 @@ class ContentExtractor:
         Args:
             property_id: Property ID
             row: Row from Raw_Scraped_Data
-            platform: 'amber' or 'uhomes'
+            platform: 'amber', 'uhomes', 'universityliving', etc.
             
         Returns:
             Success status
@@ -113,6 +171,71 @@ class ContentExtractor:
             # Rule-based extraction
             logger.info(f"    📊 Rule-based extraction...")
             rule_extracted = self.rule_extractor.extract_from_api_data(api_data, platform, structured_data)
+            
+            # Calculate confidence and run AI validation if needed
+            policies = rule_extracted.get('policies', {})
+            confidence_result = self.rule_extractor.calculate_policy_confidence(policies, platform, api_data)
+            
+            # Merge AI-extracted policies if validation is needed
+            if self.use_ai_validation and self.ai_analyzer and confidence_result.get('needs_ai_validation', False):
+                logger.info(f"    🤖 AI validation needed (confidence: {confidence_result.get('overall_confidence', 0.0):.2f})")
+                logger.info(f"    📋 Reasons: {', '.join(confidence_result.get('low_confidence_reasons', [])[:3])}")
+                
+                try:
+                    # Run AI extraction with comprehensive error handling
+                    ai_policies = self.ai_analyzer.extract_policies(api_data, platform)
+                    
+                    # Validate AI results before merging
+                    if not ai_policies or not isinstance(ai_policies, dict):
+                        raise ValueError("AI extraction returned invalid result")
+                    
+                    # Ensure all required sections exist
+                    required_sections = ['payment_policies', 'cancellation_policies', 'other_fees', 'house_rules']
+                    for section in required_sections:
+                        if section not in ai_policies:
+                            ai_policies[section] = {}
+                    
+                    # Merge AI results with rule-based results
+                    merged_policies = self._merge_policy_results(policies, ai_policies)
+                    
+                    # Log what AI found that rules missed
+                    ai_added_count = 0
+                    for section_name in ['payment_policies', 'cancellation_policies', 'other_fees', 'house_rules']:
+                        rule_section = policies.get(section_name, {})
+                        merged_section = merged_policies.get(section_name, {})
+                        for key, value in merged_section.items():
+                            if isinstance(value, dict) and value.get('source') == 'ai_validation':
+                                ai_added_count += 1
+                                logger.info(f"    ➕ AI found missing policy: {section_name}.{key}")
+                    
+                    # Update rule_extracted with merged policies
+                    rule_extracted['policies'] = merged_policies
+                    rule_extracted['ai_validation_applied'] = True
+                    rule_extracted['ai_validation_confidence'] = confidence_result.get('overall_confidence', 0.0)
+                    rule_extracted['ai_policies_added'] = ai_added_count
+                    
+                    logger.info(f"    ✅ AI validation complete - added {ai_added_count} missing policies")
+                except Exception as e:
+                    # CRITICAL: AI validation failure should not break extraction
+                    logger.warning(f"    ⚠️ AI validation failed: {e} - using rule-based results only")
+                    logger.warning(f"    ⚠️ Error details: {type(e).__name__}: {str(e)[:200]}")
+                    import traceback
+                    logger.debug(f"    ⚠️ AI validation traceback: {traceback.format_exc()}")
+                    
+                    # Ensure extraction continues with rule-based results
+                    rule_extracted['ai_validation_applied'] = False
+                    rule_extracted['ai_validation_error'] = str(e)[:500]  # Truncate long errors
+                    
+                    # Verify rule_extracted still has valid structure
+                    if 'policies' not in rule_extracted:
+                        logger.error(f"    ❌ CRITICAL: Rule-based extraction also failed - policies missing")
+                        raise Exception(f"Both AI and rule-based extraction failed: {e}")
+            else:
+                rule_extracted['ai_validation_applied'] = False
+                if not self.use_ai_validation:
+                    logger.info(f"    ℹ️ AI validation disabled - using rule-based only")
+                elif not confidence_result.get('needs_ai_validation', False):
+                    logger.info(f"    ✅ High confidence ({confidence_result.get('overall_confidence', 0.0):.2f}) - skipping AI validation")
             
             # Extract section-by-section content
             # Pass api_data directly so extraction methods can access meta, etc.
@@ -182,8 +305,9 @@ class ContentExtractor:
         """
         sections = {}
         
-        # Section order
+        # Section order - Policies section FIRST (single source of truth)
         section_order = [
+            'Policies',  # NEW: Dedicated Policies section (single source of truth)
             'Hero & Media',
             'Offers',
             'About Property',
@@ -223,7 +347,11 @@ class ContentExtractor:
             'extracted_at': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         }
         
-        if section_name == 'Hero & Media':
+        if section_name == 'Policies':
+            # NEW: Dedicated Policies section - single source of truth
+            section_data.update(self._extract_policies(rule_extracted, platform))
+        
+        elif section_name == 'Hero & Media':
             # Get room types data if available to include room type media
             room_types_section = None
             if platform == 'amber' and api_data:
@@ -251,7 +379,7 @@ class ContentExtractor:
             section_data.update(self._extract_payment(structured_data, rule_extracted, api_data, platform))
         
         elif section_name == 'Cancellation':
-            section_data.update(self._extract_cancellation(api_data, rule_extracted, platform))
+            section_data.update(self._extract_cancellation(api_data, rule_extracted, platform, structured_data))
         
         elif section_name == 'FAQs':
             section_data.update(self._extract_faqs(api_data, rule_extracted, platform))
@@ -266,6 +394,57 @@ class ContentExtractor:
             section_data.update(self._extract_reviews(rule_extracted))
         
         return section_data
+    
+    def _merge_policy_results(self, rule_policies: Dict[str, Any], ai_policies: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Intelligently merge rule-based and AI-extracted policies
+        
+        Strategy:
+        - Prefer rule-based results (more deterministic)
+        - Use AI to fill gaps (policies found by AI but not by rules)
+        - Keep rule-based details when both found the same policy
+        
+        Args:
+            rule_policies: Policies from rule-based extraction
+            ai_policies: Policies from AI extraction
+            
+        Returns:
+            Merged policies dict
+        """
+        merged = {
+            'payment_policies': {},
+            'cancellation_policies': {},
+            'other_fees': {},
+            'house_rules': {}
+        }
+        
+        for section_name in ['payment_policies', 'cancellation_policies', 'other_fees', 'house_rules']:
+            rule_section = rule_policies.get(section_name, {}) if isinstance(rule_policies, dict) else {}
+            ai_section = ai_policies.get(section_name, {}) if isinstance(ai_policies, dict) else {}
+            
+            # Start with rule-based results (prefer deterministic)
+            merged[section_name] = rule_section.copy() if isinstance(rule_section, dict) else {}
+            
+            # Add AI-found policies that rules missed
+            if isinstance(ai_section, dict):
+                for key, ai_value in ai_section.items():
+                    if not isinstance(ai_value, dict):
+                        continue
+                    
+                    # If AI found it but rules didn't, add it
+                    rule_value = merged[section_name].get(key, {})
+                    if not isinstance(rule_value, dict) or not rule_value.get('present', False):
+                        if ai_value.get('present', False):
+                            merged[section_name][key] = {
+                                'present': True,
+                                'details': ai_value.get('details'),
+                                'source': 'ai_validation'  # Mark as AI-found
+                            }
+                    # If both found it, prefer rule-based details but mark as validated
+                    elif rule_value.get('present', False) and ai_value.get('present', False):
+                        merged[section_name][key]['ai_validated'] = True
+        
+        return merged
     
     def _extract_hero_media(self, structured_data: Dict, rule_extracted: Dict, api_data: Dict = None, platform: str = 'amber', room_types_data: Dict = None) -> Dict[str, Any]:
         """
@@ -285,6 +464,38 @@ class ContentExtractor:
         
         # Calculate accurate image count
         image_count = rule_extracted.get('image_count', 0)
+        video_count = 0
+        video_tour_count = 0
+        virtual_tour_count = 0
+        
+        # For Apartments.com, get counts directly from api_data
+        if platform == 'apartments' and api_data:
+            image_count = api_data.get('image_count', 0)
+            video_count = api_data.get('video_count', 0)
+            virtual_tour_count = api_data.get('virtual_tour_count', 0)
+            # Apartments.com doesn't distinguish video tours separately
+            video_tour_count = 0
+            # Skip the rest of the media extraction logic for apartments
+            tour_360_count = 0
+            tour_3d_count = 0
+            live_count = 0
+            by_tenant_count = 0
+            floor_plan_count = 0
+            has_map = False
+            
+            return {
+                'image_count': image_count,
+                'video_count': video_count,
+                'video_tour_count': video_tour_count,
+                'virtual_tour_count': virtual_tour_count,
+                'tour_360_count': tour_360_count,
+                'tour_3d_count': tour_3d_count,
+                'live_count': live_count,
+                'by_tenant_count': by_tenant_count,
+                'floor_plan_count': floor_plan_count,
+                'has_map': has_map,
+                'has_content': image_count > 0 or video_count > 0 or virtual_tour_count > 0
+            }
         
         # For UHomes, count images from media array - USE COUNT FIELD (more accurate)
         if platform == 'uhomes' and api_data:
@@ -463,6 +674,14 @@ class ContentExtractor:
                         if items:
                             by_tenant_count = len(items)
         
+        # For University Living, use rule_extracted values (handles list format for videoUrl)
+        if platform == 'universityliving':
+            # Use the fixed rule_extracted values
+            video_count = rule_extracted.get('video_count', 0)
+            image_count = rule_extracted.get('image_count', 0)
+            virtual_tour_count = rule_extracted.get('virtual_tour_count', 0)
+            tour_360_count = rule_extracted.get('has_360_tour', 0) if isinstance(rule_extracted.get('has_360_tour'), int) else (1 if rule_extracted.get('has_360_tour') else 0)
+        
         # ADD ROOM TYPE MEDIA TO TOTALS
         room_type_images = 0
         room_type_videos = 0
@@ -587,8 +806,9 @@ class ContentExtractor:
         }
     
     def _extract_offers(self, structured_data: Dict, rule_extracted: Dict) -> Dict[str, Any]:
-        """Extract Offers content"""
-        offers = structured_data.get('offers', [])
+        """Extract Offers content - prefer rule_extracted (includes specialOffer for UL)"""
+        # Use rule_extracted offers if available (includes specialOffer for University Living)
+        offers = rule_extracted.get('offers', []) or structured_data.get('offers', [])
         
         return {
             'offer_count': len(offers) if offers else 0,
@@ -598,6 +818,8 @@ class ContentExtractor:
     
     def _extract_about_property(self, api_data: Dict, rule_extracted: Dict, platform: str) -> Dict[str, Any]:
         """Extract About Property content - ALL descriptions"""
+        import re
+        
         if platform == 'amber':
             descriptions = api_data.get('data', {}).get('description', [])
             # Extract ALL descriptions, not just "about"
@@ -634,6 +856,57 @@ class ContentExtractor:
                 'min_bathroom_count': meta.get('min_bathroom_count'),
                 'year_of_construction': meta.get('year_of_construction')
             }
+        
+        elif platform == 'universityliving':
+            # University Living has 'description' (HTML) and 'whatWeLove' fields
+            description = api_data.get('description', '')
+            what_we_love = api_data.get('whatWeLove', '')
+            
+            # Clean HTML from description
+            if description:
+                clean_desc = re.sub(r'<[^>]+>', ' ', str(description))
+                clean_desc = re.sub(r'\s+', ' ', clean_desc).strip()
+            else:
+                clean_desc = ''
+            
+            # Clean HTML from whatWeLove
+            if what_we_love:
+                clean_wwl = re.sub(r'<[^>]+>', ' ', str(what_we_love))
+                clean_wwl = re.sub(r'\s+', ' ', clean_wwl).strip()
+            else:
+                clean_wwl = ''
+            
+            # Combine texts
+            all_texts = [t for t in [clean_desc, clean_wwl] if t]
+            combined_text = ' '.join(all_texts)
+            word_count = len(combined_text.split()) if combined_text else 0
+            
+            description_dict = {
+                'description': clean_desc,
+                'whatWeLove': clean_wwl
+            }
+            
+            # University Living has tags
+            tags = api_data.get('tags', [])
+            highlights = []  # Not available in UL
+            location = api_data.get('location', {})
+            property_info = {}
+        
+        elif platform == 'apartments':
+            # Apartments.com has 'description' field
+            description = api_data.get('description', '')
+            if description:
+                combined_text = description
+                word_count = len(description.split())
+            else:
+                combined_text = ''
+                word_count = 0
+            
+            description_dict = {'description': description}
+            highlights = []
+            tags = []
+            location = api_data.get('address', {})
+            property_info = {}
             
         else:  # uhomes
             about = api_data.get('about', {})
@@ -709,7 +982,60 @@ class ContentExtractor:
             'Unknown': []
         }
         
-        if platform == 'uhomes' and room_types:
+        if platform == 'apartments' and api_data:
+            # IMPORTANT: For Apartments.com we treat each floor plan as a single room type.
+            # Any pre-populated structured_data['room_types'] (from Firecrawl/markdown)
+            # can contain duplicate or noisy entries, so we ignore it and rebuild
+            # room types purely from the Apartments API response to avoid double-counting.
+            room_types = []
+            
+            # Apartments.com has floor_plans and available_units
+            floor_plans = api_data.get('floor_plans', [])
+            available_units = api_data.get('available_units', [])
+            
+            if not isinstance(floor_plans, list):
+                floor_plans = []
+            if not isinstance(available_units, list):
+                available_units = []
+            
+            room_list = []
+            for plan in floor_plans:
+                if isinstance(plan, dict):
+                    room_name = plan.get('name', '')
+                    category = self._categorize_room_type(room_name)
+                    
+                    room_data = {
+                        'name': room_name,
+                        'category': category,
+                        'price_range': plan.get('price_range', ''),
+                        'bedrooms': plan.get('bedrooms', ''),
+                        'bathrooms': plan.get('bathrooms', ''),
+                        'square_footage': plan.get('square_footage', ''),
+                        'units_available': plan.get('units_available', ''),
+                        'floor_plan_image': plan.get('floor_plan_image', ''),
+                        'image_count': 1 if plan.get('floor_plan_image') else 0,
+                        'tenancies': []
+                    }
+                    room_list.append(room_data)
+                    categories[category].append(room_data)
+            
+            # Count tenancies from available_units
+            total_tenancies = len(available_units)
+            total_available_tenancies = total_tenancies  # All units are available
+            
+            # Map units to room types
+            for unit in available_units:
+                if isinstance(unit, dict):
+                    floor_plan_name = unit.get('floor_plan', '')
+                    # Find matching room type
+                    for room in room_list:
+                        if room['name'] == floor_plan_name:
+                            if 'tenancies' not in room:
+                                room['tenancies'] = []
+                            room['tenancies'].append(unit)
+                            break
+        
+        elif platform == 'uhomes' and room_types:
             # UHomes room_types is already a flattened array with all details
             room_list = []
             for room in room_types:
@@ -966,12 +1292,70 @@ class ContentExtractor:
                         }
                         room_list.append(room_data)
                         categories[category].append(room_data)
+        elif platform == 'universityliving':
+            # University Living - use rule_extracted data (includes pagination info)
+            room_list = rule_extracted.get('room_types', [])
+            total_tenancies = rule_extracted.get('total_tenancies', 0)
+            
+            # For UniversityLiving, we don't have availability data, so set to None
+            # This will cause the calculation to use total_tenancies as fallback
+            total_available_tenancies = None
+            
+            # Use image counts from room extraction
+            total_room_images = rule_extracted.get('image_sources', {}).get('roomImages', 0)
+            
+            # Categorize rooms
+            for room in room_list:
+                room_name = room.get('name', '')
+                category = self._categorize_room_type(room_name)
+                room['category'] = category
+                categories[category].append(room)
         else:
             room_list = []
         
+        # Add pagination info for University Living
+        rooms_paginated = rule_extracted.get('rooms_paginated', False)
+        total_beds = rule_extracted.get('total_beds_available', 0)
+        room_data_note = rule_extracted.get('room_data_note', '')
+        
+        # Helper function to calculate available tenancies per category
+        def calc_available_tenancies(cat_rooms, cat_total):
+            """Calculate available tenancies for a category"""
+            if not cat_rooms or cat_total == 0:
+                return 0
+            # Try to count from detailed tenancy data first
+            detailed_count = sum(1 for room in cat_rooms 
+                               for t in (room.get('tenancies', []) if room.get('tenancies') else [])
+                               if t.get('booking_status', 0) == 1 or t.get('is_available', False))
+            if detailed_count > 0:
+                return detailed_count
+            # If no detailed data, distribute available proportionally (if total_available_tenancies is set)
+            if total_available_tenancies is not None and total_tenancies > 0:
+                return int((cat_total / total_tenancies) * total_available_tenancies) if total_available_tenancies > 0 else 0
+            # Fallback: assume all are available if we don't have availability data
+            return cat_total
+        
+        # Helper function to get room tenancy count
+        def get_room_tenancy_count(room):
+            """Get tenancy count from room - prefer tenancies array, fallback to tenancy_count"""
+            tenancies = room.get('tenancies', [])
+            if tenancies and isinstance(tenancies, list) and len(tenancies) > 0:
+                return len(tenancies)
+            return room.get('tenancy_count', 0)
+        
+        # Calculate category totals for available tenancy calculation
+        studio_total = sum(get_room_tenancy_count(room) for room in categories['Studio'])
+        ensuite_total = sum(get_room_tenancy_count(room) for room in categories['Ensuite'])
+        non_ensuite_total = sum(get_room_tenancy_count(room) for room in categories['Non Ensuite'])
+        unknown_total = sum(get_room_tenancy_count(room) for room in categories['Unknown'])
+        
         return {
             # Individual room types (e.g., "Gold Ensuite", "Silver Studio", "Bronze Ensuite Shared Lower Level")
-            'room_type_count': len(room_types) if room_types else len(room_list),
+            # NOTE:
+            # - For Apartments.com we ALWAYS use len(room_list), which is built from floor_plans,
+            #   so each floor plan is counted exactly once (no duplication from structured_data.room_types).
+            # - For other platforms we fall back to structured_data.room_types when available.
+            'room_type_count': len(room_list) if platform == 'apartments' else (len(room_types) if room_types else len(room_list)),
             'room_types': room_list,  # List of individual room types with their details
             'has_prices': any(r.get('price') for r in room_list),
             'has_sizes': any(r.get('area_sqm') or r.get('area_sqft') or r.get('min_area') for r in room_list),
@@ -991,31 +1375,28 @@ class ContentExtractor:
             # Tenancy counts (tenancies within each room type)
             'total_tenancies': total_tenancies,
             'total_available_tenancies': total_available_tenancies,  # NEW: Available tenancies (matches website display)
-            'total_sold_out_tenancies': total_tenancies - total_available_tenancies,  # NEW: Sold out tenancies
+            'total_sold_out_tenancies': (total_tenancies - total_available_tenancies) if total_available_tenancies is not None else None,  # NEW: Sold out tenancies (None if availability data not available)
             'tenancies_per_room_type': {room['name']: len(room.get('tenancies', [])) for room in room_list},
             # Tenancy counts per category (all tenancies)
+            # Use tenancies array length if available and non-empty, otherwise use tenancy_count field
             'category_tenancy_counts': {
-                'Studio': sum(len(room.get('tenancies', [])) for room in categories['Studio']),
-                'Ensuite': sum(len(room.get('tenancies', [])) for room in categories['Ensuite']),
-                'Non Ensuite': sum(len(room.get('tenancies', [])) for room in categories['Non Ensuite']),
-                'Unknown': sum(len(room.get('tenancies', [])) for room in categories['Unknown'])
+                'Studio': sum(get_room_tenancy_count(room) for room in categories['Studio']),
+                'Ensuite': sum(get_room_tenancy_count(room) for room in categories['Ensuite']),
+                'Non Ensuite': sum(get_room_tenancy_count(room) for room in categories['Non Ensuite']),
+                'Unknown': sum(get_room_tenancy_count(room) for room in categories['Unknown'])
             },
             # Available tenancy counts per category (NEW: matches what website shows)
             'category_available_tenancy_counts': {
-                'Studio': sum(1 for room in categories['Studio'] 
-                              for t in room.get('tenancies', []) 
-                              if t.get('booking_status', 0) == 1 or t.get('is_available', False)),
-                'Ensuite': sum(1 for room in categories['Ensuite'] 
-                               for t in room.get('tenancies', []) 
-                               if t.get('booking_status', 0) == 1 or t.get('is_available', False)),
-                'Non Ensuite': sum(1 for room in categories['Non Ensuite'] 
-                                   for t in room.get('tenancies', []) 
-                                   if t.get('booking_status', 0) == 1 or t.get('is_available', False)),
-                'Unknown': sum(1 for room in categories['Unknown'] 
-                               for t in room.get('tenancies', []) 
-                               if t.get('booking_status', 0) == 1 or t.get('is_available', False))
+                'Studio': calc_available_tenancies(categories['Studio'], studio_total),
+                'Ensuite': calc_available_tenancies(categories['Ensuite'], ensuite_total),
+                'Non Ensuite': calc_available_tenancies(categories['Non Ensuite'], non_ensuite_total),
+                'Unknown': calc_available_tenancies(categories['Unknown'], unknown_total)
             },
             # Structure: Categories (3) → Individual Room Types (e.g., 21) → Tenancies (multiple per room type)
+            # University Living pagination info
+            'rooms_paginated': rooms_paginated,
+            'total_beds_available': total_beds,
+            'room_data_note': room_data_note,
             'hierarchy_summary': {
                 'category_count': sum(1 for count in {
                     'Studio': len(categories['Studio']),
@@ -1041,8 +1422,108 @@ class ContentExtractor:
                     all_amenity_list.append(value.get('name', ''))
             # Property-level = all amenities for Amber
             property_level_list = all_amenity_list
+        
+        elif platform == 'universityliving':
+            # University Living has amenities, rentIncludes, safetyAndSecurity arrays
+            all_amenity_list = []
+            seen = set()
+            
+            # Main amenities
+            amenities = api_data.get('amenities', [])
+            for amenity in amenities:
+                if isinstance(amenity, dict):
+                    name = amenity.get('title') or amenity.get('name', '')
+                elif isinstance(amenity, str):
+                    name = amenity
+                else:
+                    name = ''
+                if name and name.lower() not in seen:
+                    seen.add(name.lower())
+                    all_amenity_list.append(name)
+            
+            # Rent includes
+            rent_includes = api_data.get('rentIncludes', [])
+            for item in rent_includes:
+                if isinstance(item, dict):
+                    name = item.get('title') or item.get('name', '')
+                elif isinstance(item, str):
+                    name = item
+                else:
+                    name = ''
+                if name and name.lower() not in seen:
+                    seen.add(name.lower())
+                    all_amenity_list.append(name)
+            
+            # Safety & Security
+            safety = api_data.get('safetyAndSecurity', [])
+            for item in safety:
+                if isinstance(item, dict):
+                    name = item.get('title') or item.get('name', '')
+                elif isinstance(item, str):
+                    name = item
+                else:
+                    name = ''
+                if name and name.lower() not in seen:
+                    seen.add(name.lower())
+                    all_amenity_list.append(name)
+            
+            # For University Living, all amenities are property-level
+            property_level_list = all_amenity_list
+        
+        elif platform == 'apartments':
+            # Apartments.com has structure: {'community': [], 'apartment': [], 'highlights': []}
+            amenities_data = api_data.get('amenities', {})
+            if not isinstance(amenities_data, dict):
+                amenities_data = {}
+            
+            all_amenity_list = []
+            seen = set()
+            
+            # Community amenities
+            community = amenities_data.get('community', [])
+            if isinstance(community, list):
+                for item in community:
+                    name = str(item).strip() if item else ''
+                    if name and name.lower() not in seen:
+                        seen.add(name.lower())
+                        all_amenity_list.append(name)
+            
+            # Apartment amenities
+            apartment = amenities_data.get('apartment', [])
+            if isinstance(apartment, list):
+                for item in apartment:
+                    name = str(item).strip() if item else ''
+                    if name and name.lower() not in seen:
+                        seen.add(name.lower())
+                        all_amenity_list.append(name)
+            
+            # Highlights (featured amenities)
+            highlights = amenities_data.get('highlights', [])
+            if isinstance(highlights, list):
+                for item in highlights:
+                    name = str(item).strip() if item else ''
+                    if name and name.lower() not in seen:
+                        seen.add(name.lower())
+                        all_amenity_list.append(name)
+            
+            # For Apartments.com, property-level = community + highlights (apartment are unit-level)
+            property_level_list = []
+            seen_property = set()
+            for item in community:
+                name = str(item).strip() if item else ''
+                if name and name.lower() not in seen_property:
+                    seen_property.add(name.lower())
+                    property_level_list.append(name)
+            for item in highlights:
+                name = str(item).strip() if item else ''
+                if name and name.lower() not in seen_property:
+                    seen_property.add(name.lower())
+                    property_level_list.append(name)
+        
         else:  # uhomes
             features = api_data.get('features', [])
+            if not isinstance(features, list):
+                features = []
             
             # ALL amenities (no filter)
             all_amenity_list = []
@@ -1194,6 +1675,33 @@ class ContentExtractor:
         # Get full payment info from structured data
         booking_deposit = payment_details.get('booking_deposit')
         
+        # If no explicit policies were captured, infer a count from available flags
+        inferred_policies = []
+        has_installment = bool(payment_details.get('installment_options') or payment_details.get('installment_details'))
+        has_payment_methods = bool(payment_details.get('payment_methods') or payment_details.get('payment_method_details'))
+        has_guarantor = payment_details.get('guarantor_required') is not None or bool(payment_details.get('guarantor_details'))
+        has_deposit = bool(booking_deposit or payment_details.get('deposit') or payment_details.get('holding_fee'))
+        
+        if len(payment_policies) == 0:
+            if has_installment:
+                inferred_policies.append({'tag': 'payment_instalment_plan', 'display_name': 'Installment Plan (inferred)'})
+            if has_payment_methods:
+                inferred_policies.append({'tag': 'mode_of_payment', 'display_name': 'Payment Method (inferred)'})
+            if has_guarantor:
+                inferred_policies.append({'tag': 'guarantor_requirement', 'display_name': 'Guarantor Requirement (inferred)'})
+            if has_deposit:
+                inferred_policies.append({'tag': 'booking_deposit', 'display_name': 'Deposit/Holding/Booking (inferred)'})
+            if inferred_policies:
+                payment_policies = inferred_policies
+        
+        # Ensure payment_policy_count is a concrete integer (fallback to inferred flags)
+        policy_count = len(payment_policies)
+        if policy_count == 0:
+            policy_count = int(has_installment) + int(has_payment_methods) + int(has_guarantor) + int(has_deposit)
+        
+        # NOTE: Policies dict is now stored in dedicated "Policies" section (single source of truth)
+        # Payment section no longer includes policies dict to avoid duplication
+        
         return {
             'installment_options': payment_details.get('installment_options', []),
             'payment_methods': payment_details.get('payment_methods', []),
@@ -1210,13 +1718,14 @@ class ContentExtractor:
             'payment_method_details': payment_details.get('payment_method_details', {}),
             'guarantor_details': payment_details.get('guarantor_details', {}),
             # Payment policies count (should be 4)
-            'payment_policy_count': len(payment_policies),
+            'payment_policy_count': policy_count,
             'payment_policies': payment_policies,
             # Include full payment_details for complete information
             'full_payment_details': payment_details
+            # REMOVED: 'policies' dict - now stored in dedicated Policies section only
         }
     
-    def _extract_cancellation(self, api_data: Dict, rule_extracted: Dict, platform: str) -> Dict[str, Any]:
+    def _extract_cancellation(self, api_data: Dict, rule_extracted: Dict, platform: str, structured_data: Dict = None) -> Dict[str, Any]:
         """Extract Cancellation content - extracts ALL cancellation policies"""
         # Extract from API data if available
         has_policy = False
@@ -1224,7 +1733,83 @@ class ContentExtractor:
         policy_text = ''
         cancellation_details = []
         
-        if platform == 'amber':
+        if platform == 'universityliving':
+            # UniversityLiving: Extract from structured_data (payment_details from scraper)
+            if structured_data:
+                payment_details = structured_data.get('payment_details', {})
+                cancellation_policy = payment_details.get('cancellation_policy', '') or payment_details.get('cancellation_policy_full', '')
+                cooling_off_days = payment_details.get('cooling_off_days')
+                booking_procedure = payment_details.get('booking_procedure', '')
+                
+                if cancellation_policy:
+                    has_policy = True
+                    policy_text = cancellation_policy
+                    
+                    # Parse cooling-off period
+                    if cooling_off_days:
+                        try:
+                            cooling_off = int(cooling_off_days)
+                        except (ValueError, TypeError):
+                            cooling_off = 0
+                    
+                    # Extract special scenarios from policy text
+                    policy_lower = policy_text.lower()
+                    
+                    # Check for "No Place No Pay"
+                    if 'no place no pay' in policy_lower or 'no place, no pay' in policy_lower:
+                        cancellation_details.append({
+                            'name': 'No Place No Pay',
+                            'policy_text': self._extract_policy_section(policy_text, 'no place'),
+                            'tag': 'no_place_no_pay'
+                        })
+                    
+                    # Check for "No Visa No Pay"
+                    if 'no visa no pay' in policy_lower or 'no visa, no pay' in policy_lower:
+                        cancellation_details.append({
+                            'name': 'No Visa No Pay',
+                            'policy_text': self._extract_policy_section(policy_text, 'no visa'),
+                            'tag': 'no_visa_no_pay'
+                        })
+                    
+                    # Check for "Deferring Studies"
+                    if 'defer' in policy_lower or 'deferring' in policy_lower:
+                        cancellation_details.append({
+                            'name': 'Deferring Studies',
+                            'policy_text': self._extract_policy_section(policy_text, 'defer'),
+                            'tag': 'deferring_studies'
+                        })
+                    
+                    # Add cooling-off period as a detail if found
+                    if cooling_off > 0:
+                        cancellation_details.append({
+                            'name': 'Cooling-Off Period',
+                            'policy_text': f"{cooling_off} days cooling-off period",
+                            'tag': 'cooling_off_period',
+                            'days': cooling_off
+                        })
+                    
+                    # If no specific details found, add the full policy as one detail
+                    if not cancellation_details:
+                        cancellation_details.append({
+                            'name': 'Cancellation Policy',
+                            'policy_text': policy_text,
+                            'tag': 'cancellation_policy'
+                        })
+            
+            # Fallback: Check rule_extracted for payment_details
+            if not has_policy and rule_extracted:
+                payment_details = rule_extracted.get('payment_details', {})
+                cancellation_policy = payment_details.get('cancellation_policy', '')
+                if cancellation_policy:
+                    has_policy = True
+                    policy_text = cancellation_policy
+                    cancellation_details.append({
+                        'name': 'Cancellation Policy',
+                        'policy_text': policy_text,
+                        'tag': 'cancellation_policy'
+                    })
+        
+        elif platform == 'amber':
             descriptions = api_data.get('data', {}).get('description', [])
             
             # Extract ALL cancellation policies (not just the first one)
@@ -1326,8 +1911,88 @@ class ContentExtractor:
             'has_cooling_off': any(d.get('tag') == 'cooling_off_period' for d in cancellation_details),
             'has_no_visa_no_pay': any(d.get('tag') == 'no_visa_no_pay' for d in cancellation_details),
             'has_no_place_no_pay': any(d.get('tag') == 'no_place_no_pay' for d in cancellation_details),
-            'has_replacement_tenant': any(d.get('tag') == 'replacement_tenant_found' for d in cancellation_details)
+            'has_replacement_tenant': any(d.get('tag') == 'replacement_tenant_found' for d in cancellation_details),
+            'has_deferring_studies': any(d.get('tag') == 'deferring_studies' for d in cancellation_details)  # For UL
+            # REMOVED: 'policies' dict - now stored in dedicated Policies section only
         }
+    
+    def _extract_policies(self, rule_extracted: Dict[str, Any], platform: str) -> Dict[str, Any]:
+        """
+        Extract policies dict - single source of truth for all policies
+        
+        This method extracts the policies dict from rule_extracted and ensures
+        it always exists (even if empty) for error resilience.
+        
+        Args:
+            rule_extracted: Rule-based extraction results
+            platform: Platform name
+            
+        Returns:
+            Dictionary with policies dict and metadata
+        """
+        # CRITICAL: Always ensure policies dict exists, even if extraction failed
+        policies_dict = rule_extracted.get('policies', {}) if isinstance(rule_extracted, dict) else {}
+        
+        # If policies dict is missing or invalid, create empty structure
+        if not isinstance(policies_dict, dict) or not policies_dict:
+            logger.warning(f"    ⚠️ Policies dict missing or invalid for {platform}, creating empty structure")
+            from src.rule_based_extractor import _build_empty_policies
+            policies_dict = _build_empty_policies()
+        
+        # Extract metadata
+        ai_validation_applied = rule_extracted.get('ai_validation_applied', False)
+        ai_validation_confidence = rule_extracted.get('ai_validation_confidence', None)
+        ai_policies_added = rule_extracted.get('ai_policies_added', 0)
+        ai_validation_error = rule_extracted.get('ai_validation_error', None)
+        
+        # Calculate policy counts per section
+        policy_counts = {}
+        for section_name in ['payment_policies', 'cancellation_policies', 'other_fees', 'house_rules']:
+            section = policies_dict.get(section_name, {})
+            if isinstance(section, dict):
+                count = sum(
+                    1 for v in section.values()
+                    if isinstance(v, dict) and v.get('present') is True
+                )
+                policy_counts[section_name] = count
+            else:
+                policy_counts[section_name] = 0
+        
+        return {
+            'policies': policies_dict,  # Complete policies dict (single source of truth)
+            'policy_counts': policy_counts,  # Counts per section for quick reference
+            'total_policy_count': sum(policy_counts.values()),  # Total across all sections
+            'ai_validation_applied': ai_validation_applied,
+            'ai_validation_confidence': ai_validation_confidence,
+            'ai_policies_added': ai_policies_added,
+            'ai_validation_error': ai_validation_error,
+            'has_content': sum(policy_counts.values()) > 0
+        }
+    
+    def _extract_policy_section(self, policy_text: str, keyword: str) -> str:
+        """Extract a section of policy text related to a keyword"""
+        if not policy_text or not keyword:
+            return ''
+        
+        sentences = policy_text.split('.')
+        relevant_sentences = []
+        keyword_lower = keyword.lower()
+        
+        for sentence in sentences:
+            if keyword_lower in sentence.lower():
+                relevant_sentences.append(sentence.strip())
+                # Also include next sentence for context
+                try:
+                    idx = sentences.index(sentence)
+                    if idx + 1 < len(sentences):
+                        relevant_sentences.append(sentences[idx + 1].strip())
+                except ValueError:
+                    pass
+                break
+        
+        if relevant_sentences:
+            return '. '.join(relevant_sentences[:3])  # Max 3 sentences
+        return ''
     
     def _extract_faqs(self, api_data: Dict, rule_extracted: Dict, platform: str) -> Dict[str, Any]:
         """Extract FAQs content"""
@@ -1337,6 +2002,18 @@ class ContentExtractor:
         if platform == 'amber':
             faqs = api_data.get('data', {}).get('faqs', [])
             faq_list = [{'question': f.get('question', ''), 'answer': f.get('answer', '')} for f in faqs]
+        elif platform == 'apartments':
+            # Apartments.com has 'frequently_asked_questions' field
+            faqs = api_data.get('frequently_asked_questions', [])
+            if not isinstance(faqs, list):
+                faqs = []
+            faq_list = []
+            for f in faqs:
+                if isinstance(f, dict):
+                    faq_list.append({
+                        'question': f.get('question', ''),
+                        'answer': f.get('answer', '')
+                    })
         else:  # uhomes
             # Check multiple possible locations for FAQs (same as rule_based_extractor)
             # Check 'faq' key first
@@ -1606,6 +2283,11 @@ class ContentExtractor:
                                    (1 if section_data.get('payment_methods') else 0) + \
                                    (1 if section_data.get('guarantor_required') else 0) + \
                                    (1 if section_data.get('booking_deposit') else 0)
+            elif section_name == 'Policies':
+                # NEW: Policies section - count total policies
+                policy_counts = section_data.get('policy_counts', {})
+                item_count = section_data.get('total_policy_count', 0)
+                has_content = section_data.get('has_content', False)
             elif section_name == 'Cancellation':
                 has_content = section_data.get('has_cancellation_policy', False) or bool(section_data.get('policy_text'))
                 item_count = section_data.get('detail_count', 0)
@@ -1736,19 +2418,33 @@ class ContentExtractor:
                 import time
                 time.sleep(1)  # Small delay before batch write
                 worksheet = self.sheets.workbook.worksheet('Content_Extraction')
+                
+                # Validate all rows have correct structure before batch write
+                expected_cols = len(headers)
+                for i, row_data in enumerate(rows_to_append):
+                    if len(row_data) != expected_cols:
+                        logger.error(f"    ❌ Row {i} has {len(row_data)} columns, expected {expected_cols}")
+                        logger.error(f"       Headers: {headers}")
+                        logger.error(f"       Row data: {row_data[:5]}...")
+                        raise ValueError(f"Data structure mismatch: row {i} has {len(row_data)} columns, expected {expected_cols}")
+                
                 worksheet.append_rows(rows_to_append)
                 logger.info(f"    ✅ Stored {len(rows_to_append)} sections in batch")
                 time.sleep(1)  # Small delay after write
             except Exception as e:
                 logger.error(f"    ❌ Error batch storing rows: {e}")
+                import traceback
+                traceback.print_exc()
                 # Fallback to individual appends
                 import time
                 for row_data in rows_to_append:
                     try:
                         time.sleep(0.5)  # Delay between individual appends
-                        self.sheets.append_row('Content_Extraction', row_data)
+                        self.sheets.append_row('Content_Extraction', row_data, expected_headers=headers)
                     except Exception as e2:
                         logger.error(f"    ❌ Error storing section {row_data[3]}: {e2}")
+                        import traceback
+                        traceback.print_exc()
     
     def process_all_scraped(self) -> Dict[str, int]:
         """
@@ -1765,8 +2461,8 @@ class ContentExtractor:
         try:
             input_df = self.sheets.read_sheet('Input_Properties')
             status_series = input_df['Status'].fillna('').astype(str).str.upper().str.strip()
-            # Treat legacy 'SCRAPED' and new 'DONE' (full pipeline) as eligible for re-extraction
-            ready_mask = status_series.isin(['SCRAPED', 'DONE'])
+            # Treat 'SCRAPED', 'DONE', and 'PARTIAL' (some competitors succeeded) as eligible for extraction
+            ready_mask = status_series.isin(['SCRAPED', 'DONE', 'PARTIAL'])
             scraped_df = input_df[ready_mask]
             
             if len(scraped_df) == 0:
@@ -1830,7 +2526,9 @@ def main():
     print("\n" + "="*80 + "\n")
     
     try:
-        extractor = ContentExtractor()
+        # Enable AI validation by default (can be disabled via env var)
+        use_ai = os.getenv('USE_AI_VALIDATION', 'true').lower() == 'true'
+        extractor = ContentExtractor(use_ai_validation=use_ai)
         stats = extractor.process_all_scraped()
         
         print("\n" + "="*80)

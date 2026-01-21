@@ -60,7 +60,8 @@ lxml>=4.9.0
 # ============================================
 firecrawl-py>=0.0.16  # Clean web scraping API for LLM-ready markdown
 requests>=2.31.0  # For Amber API calls
-selenium>=4.15.0  # For UHomes Puppeteer scraping (alternative to Playwright)
+selenium>=4.15.0  # For UHomes Puppeteer scraping and Apartments.com scraping
+undetected-chromedriver>=3.5.0  # Anti-detection Chrome driver for Apartments.com (optional but recommended)
 # playwright>=1.40.0  # Alternative to Selenium (uncomment if preferred)
 
 # ============================================

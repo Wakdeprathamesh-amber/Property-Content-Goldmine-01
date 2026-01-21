@@ -1,0 +1,23 @@
+{
+  "urls": {
+    "uhomes": "https://en.uhomes.com/uk/aberdeen/detail-apartments-530876",
+    "uniacco": "https://uniacco.com/property/[PROPERTY_ID]",
+    "universityliving": "https://www.universityliving.com/property/[PROPERTY_ID]",
+    "casita": "https://www.casita.com/property/[PROPERTY_ID]",
+    "student": "https://www.student.com/[LOCATION]/property/[PROPERTY_ID]",
+    "apartments": "https://www.apartments.com/[LOCATION]/property/[PROPERTY_ID]",
+    "studentcrowd": "http://studentcrowd.com/property/[PROPERTY_ID]",
+    "accommodationforstudents": "https://www.accommodationforstudents.com/property/[PROPERTY_ID]"
+  },
+  "notes": {
+    "uhomes": "Already implemented - use as baseline",
+    "uniacco": "Replace [PROPERTY_ID] with actual property ID",
+    "universityliving": "Replace [PROPERTY_ID] with actual property ID",
+    "casita": "Replace [PROPERTY_ID] with actual property ID",
+    "student": "Replace [LOCATION] and [PROPERTY_ID] with actual values",
+    "apartments": "Replace [LOCATION] and [PROPERTY_ID] with actual values",
+    "studentcrowd": "Replace [PROPERTY_ID] with actual property ID",
+    "accommodationforstudents": "Replace [PROPERTY_ID] with actual property ID"
+  }
+}
+

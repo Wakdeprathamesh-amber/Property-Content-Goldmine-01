@@ -1,6 +1,6 @@
 """
 FastAPI Application for Property Comparison Tool
-Deployed on Render - exposes endpoint for on-demand comparison runs
+Deployed on AWS (EC2/ECS/Lambda) - exposes endpoint for on-demand comparison runs
 """
 
 import os
@@ -15,9 +15,14 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 load_dotenv()
 
+# Default to DEV spreadsheet for development/testing
+# Override with SPREADSHEET_NAME env var in production
+if not os.getenv('SPREADSHEET_NAME'):
+    os.environ['SPREADSHEET_NAME'] = 'Property_Comparison_Data_DEV'
+
 app = FastAPI(
     title="Amber Property Comparison API",
-    description="On-demand property comparison between Amber and UHomes",
+    description="On-demand property comparison between Amber and competitors",
     version="1.0.0"
 )
 
@@ -35,6 +40,10 @@ class RunResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     timestamp: str
+
+
+class RunComparisonRequest(BaseModel):
+    secret: str
 
 
 @app.get("/", response_model=HealthResponse)
@@ -101,7 +110,7 @@ def run_comparison(secret: str = Query(..., description="Shared secret for authe
 
 
 @app.post("/run-comparison-json")
-def run_comparison_json(payload: dict):
+def run_comparison_json(payload: RunComparisonRequest):
     """
     Alternative endpoint that accepts JSON body (for Google Apps Script).
 
@@ -111,8 +120,7 @@ def run_comparison_json(payload: dict):
     (scrape → extract → compare) in the background, so that Google Sheets
     doesn't time out waiting for a long-running request.
     """
-    secret = payload.get("secret", "")
-    if secret != SHARED_SECRET:
+    if payload.secret != SHARED_SECRET:
         raise HTTPException(status_code=401, detail="Unauthorized: Invalid secret")
 
     # Run the pipeline in a background thread so the HTTP request can

@@ -235,9 +235,14 @@ Updates `Input_Properties` sheet:
 
 ## Rate Limiting
 
-- **Between Properties:** 5-10 seconds random delay
-- **Between Platforms:** 5-10 seconds random delay
-- **Purpose:** Avoid overwhelming APIs and websites
+- **Between Properties:** 5-10 seconds random delay (adaptive, can increase to 60-120s)
+- **Between Platforms:** 3-7 seconds random delay (within same property)
+- **Adaptive:** Automatically adjusts delays based on rate limit detection
+- **User Agent Rotation:** 14+ realistic user agents rotated randomly
+- **Exponential Backoff:** Smart retry handler with exponential backoff
+- **Purpose:** Avoid overwhelming APIs and websites while adapting to actual conditions
+
+**See [SECURITY_AND_RATE_LIMITING.md](SECURITY_AND_RATE_LIMITING.md) for complete details.**
 
 ---
 

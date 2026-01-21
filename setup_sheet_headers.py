@@ -1,8 +1,40 @@
 """
-Set up column headers for all 6 sheets in Google Sheets
+Set up column headers for all sheets in Google Sheets
+Supports multi-competitor architecture
 """
 
+# Default to DEV spreadsheet for development/testing
+import os
+if not os.getenv('SPREADSHEET_NAME'):
+    os.environ['SPREADSHEET_NAME'] = 'Property_Comparison_Data_DEV'
+
 from src.sheets_manager import SheetsManager
+
+# =============================================================================
+# COMPETITOR CONFIGURATION
+# =============================================================================
+# Add new competitors here - the system will automatically create columns
+# and comparison sheets for each competitor
+
+COMPETITORS = [
+    {'id': 'amber', 'name': 'Amber', 'column': 'Amber_URL', 'is_base': True},
+    {'id': 'uhomes', 'name': 'UHomes', 'column': 'Uhomes_URL', 'is_base': False},
+    {'id': 'universityliving', 'name': 'UniversityLiving', 'column': 'UniversityLiving_URL', 'is_base': False},
+    {'id': 'uniacco', 'name': 'UniAcco', 'column': 'UniAcco_URL', 'is_base': False},
+    {'id': 'casita', 'name': 'Casita', 'column': 'Casita_URL', 'is_base': False},
+    {'id': 'studentcom', 'name': 'StudentCom', 'column': 'StudentCom_URL', 'is_base': False},
+    {'id': 'apartments', 'name': 'Apartments', 'column': 'Apartments_URL', 'is_base': False},
+    {'id': 'accommodationforstudents', 'name': 'AccommodationForStudents', 'column': 'AccommodationForStudents_URL', 'is_base': False},
+]
+
+def get_competitor_columns():
+    """Get list of competitor URL columns for Input_Properties"""
+    return [c['column'] for c in COMPETITORS]
+
+def get_non_base_competitors():
+    """Get list of competitors to compare against Amber"""
+    return [c for c in COMPETITORS if not c['is_base']]
+
 
 def setup_all_headers():
     """Set up headers for all sheets"""
@@ -13,14 +45,14 @@ def setup_all_headers():
     
     sheets = SheetsManager()
     
-    # Sheet 1: Input_Properties
+    # Sheet 1: Input_Properties (with all competitor columns)
     print("\n1. Setting up Input_Properties...")
     input_properties_headers = [
         'Property_ID',
-        'Amber_URL',
-        'Uhomes_URL',
+        *get_competitor_columns(),  # All competitor URL columns
         'Status',
-        'Created_At'
+        'Created_At',
+        'Last_Updated'
     ]
     sheets.setup_headers('Input_Properties', input_properties_headers)
     
@@ -56,126 +88,196 @@ def setup_all_headers():
     ]
     sheets.setup_headers('Raw_Scraped_Data', raw_scraped_headers)
     
-    # Sheet 3: Section_Scores
-    print("\n3. Setting up Section_Scores...")
-    section_scores_headers = [
+    # Sheet 3: Content_Extraction (structured extracted data)
+    print("\n3. Setting up Content_Extraction...")
+    content_extraction_headers = [
         'Property_ID',
         'Platform',
-        'Property_Name',
-        'Section_Name',
-        'Section_Score',
-        'Max_Score',
-        'Score_Percentage',
-        'Content_Present',
-        'Item_Count',
-        'Word_Count',
-        'Image_Count',
-        'Content_Summary',
-        'Data_Sources',  # Which data sources were used (api, firecrawl, both)
-        'Data_Quality_Score',  # Data quality score (0-100)
-        'Detailed_Data_JSON',  # NEW: Full detailed_data as JSON (preserves all analysis data)
-        'Sub_Section_Counts_JSON',  # NEW: Structured counts (images, videos, amenities, etc.)
-        'Feature_Flags_JSON',  # NEW: Boolean features (360° tour, map toggle, etc.)
-        'Items_List_JSON',  # NEW: Exact item lists (amenities, FAQs, room types)
-        'Analyzed_At'
-    ]
-    sheets.setup_headers('Section_Scores', section_scores_headers)
-    
-    # Sheet 4: Property_Comparisons
-    print("\n4. Setting up Property_Comparisons...")
-    property_comparisons_headers = [
-        'Property_ID',
         'Property_Name',
         'City',
-        'Amber_Total_Score',
-        'Uhomes_Total_Score',
-        'Gap',
-        'Winner',
-        'Status_Indicator',
-        'Amber_Sections_Count',
-        'Uhomes_Sections_Count',
-        'High_Priority_Actions',
-        'Medium_Priority_Actions',
-        'Report_Link',
-        'Compared_At'
+        'Country',
+        # Section-by-section extracted data
+        'Hero_Images_Count',
+        'Hero_Videos_Count',
+        'Hero_Floor_Plans_Count',
+        'Hero_Virtual_Tours_Count',
+        'Has_Map',
+        # About
+        'Description_Word_Count',
+        'What_We_Love',
+        # Room Types
+        'Room_Types_Count',
+        'Room_Types_JSON',  # Full room type details
+        # Amenities
+        'Amenities_Count',
+        'Amenities_JSON',
+        'Rent_Includes_Count',
+        'Rent_Includes_JSON',
+        'Safety_Security_Count',
+        'Property_Features_Count',
+        'Property_Features_JSON',
+        # Tags
+        'Tags_JSON',
+        # Offers
+        'Offers_Count',
+        'Offers_JSON',
+        # Payment
+        'Display_Price',
+        'Min_Price',
+        'Max_Price',
+        'Payment_Type',
+        'Cancellation_Policy',
+        # Location
+        'Location_JSON',
+        'Universities_Count',
+        # Rating & Stats
+        'Rating',
+        'Visitor_Count',
+        'Wishlist_Count',
+        # Intakes
+        'Intakes_JSON',
+        # Status
+        'Is_Sold_Out',
+        'Is_Hot_Pick',
+        # Metadata
+        'Extracted_At'
     ]
-    sheets.setup_headers('Property_Comparisons', property_comparisons_headers)
+    sheets.setup_headers('Content_Extraction', content_extraction_headers)
     
-    # Sheet 5: Insights_Recommendations
-    print("\n5. Setting up Insights_Recommendations...")
-    insights_headers = [
-        'Property_ID',
-        'Property_Name',
-        'Section_Name',
-        'Priority',
-        'Current_Score',
-        'Potential_Score',
-        'Score_Impact',
-        'Recommendation',
-        'Specific_Actions',
-        'Owner_Team',
-        'Estimated_Effort',
-        'Deadline_Suggestion',
-        'Created_At'
-    ]
-    sheets.setup_headers('Insights_Recommendations', insights_headers)
-    
-    # Sheet 6: Exclusive_Features
-    print("\n6. Setting up Exclusive_Features...")
-    exclusive_features_headers = [
-        'Property_ID',
-        'Property_Name',
-        'Feature_Name',
-        'Platform_Has_It',
-        'Feature_Type',
-        'Description',
-        'Value_Rating',
-        'Recommendation'
-    ]
-    sheets.setup_headers('Exclusive_Features', exclusive_features_headers)
-    
-    # Sheet 7: Section_Details (NEW: Detailed subsection storage)
-    print("\n7. Setting up Section_Details...")
-    try:
-        # Try to read the sheet to check if it exists
-        sheets.read_sheet('Section_Details')
-        print("  Section_Details sheet already exists")
-    except ValueError:
-        # Sheet doesn't exist, create it
-        print("  Creating Section_Details sheet...")
-        sheets.create_sheet('Section_Details', rows=10000, cols=26)
-        print("  ✅ Section_Details sheet created")
-    
-    section_details_headers = [
-        'Property_ID',
-        'Platform',
-        'Property_Name',
-        'Section_Name',
-        'Sub_Section_Name',  # e.g., "Images", "Videos", "Amenities", "FAQs"
-        'Item_Type',  # e.g., "amenity", "faq", "room_type", "image", "link"
-        'Item_Count',  # Total count for this sub-section
-        'Rule_Based_Count',  # Count from rule-based extraction
-        'AI_Count',  # Count from AI (for comparison)
-        'Count_Source',  # "api", "markdown", "ai", "merged"
-        'Items_List_JSON',  # NEW: All items as JSON array (e.g., ["WiFi", "Gym", "Pool"])
-        'Items_Details_JSON',  # NEW: Detailed items as JSON array (e.g., [{"name": "WiFi", "type": "common"}, ...])
-        'Sub_Score',  # Score for this sub-section if applicable
-        'Metadata_JSON',  # Additional metadata as JSON
-        'Stored_At'
-    ]
-    sheets.setup_headers('Section_Details', section_details_headers)
+    # Sheet 4+: Comparison sheets for each competitor pair
+    print("\n4. Setting up Comparison Sheets...")
+    setup_comparison_sheets(sheets)
     
     print("\n" + "=" * 60)
     print("✅ All headers set up successfully!")
     print("=" * 60)
     print("\nYou can now view your Google Sheet with proper column headers.")
+    print("\nConfigured competitors:")
+    for c in COMPETITORS:
+        status = "🏠 BASE" if c['is_base'] else "📊 Competitor"
+        print(f"  - {c['name']}: {status}")
     print("\nNext steps:")
-    print("1. Create CSV template for property input")
-    print("2. Build CSV processor")
-    print("3. Build scraping engine")
+    print("1. Add property URLs to Input_Properties")
+    print("2. Run scraping pipeline")
+    print("3. Run extraction pipeline")
+    print("4. Run comparison for each competitor pair")
+
+
+def setup_comparison_sheets(sheets: SheetsManager):
+    """Set up comparison sheets for each competitor pair (Amber vs Competitor)
+    
+    NOTE: Comparison sheet headers are now managed by v0_property_comparison.py
+    which creates a 3-row hierarchical header structure. This function is kept
+    for backwards compatibility but skips comparison sheets to avoid overwriting
+    the proper hierarchical headers.
+    """
+    
+    print("  ⚠️  Skipping comparison sheet header setup.")
+    print("     Comparison sheets use 3-row hierarchical headers managed by v0_property_comparison.py")
+    print("     Run 'python run_comparison_only.py' to set up comparison sheet headers.")
+    
+    # Don't overwrite comparison sheets - they use 3-row hierarchical headers
+    # managed by v0_property_comparison.py
+    return
+
+
+def get_comparison_sheet_headers():
+    """
+    Get headers for comparison sheets.
+    Structure: Property_ID, Property_Name, then alternating Amber/Competitor columns for each metric
+    """
+    
+    # Define sections and their metrics
+    sections = [
+        # Hero & Media
+        ('Hero_Images', 'Hero & Media'),
+        ('Hero_Videos', 'Hero & Media'),
+        ('Hero_VirtualTours', 'Hero & Media'),
+        ('Hero_360Tours', 'Hero & Media'),
+        ('Hero_MapToggle', 'Hero & Media'),
+        
+        # Offers
+        ('Offers_Count', 'Offers'),
+        ('Offers_HasLivesBy', 'Offers'),
+        
+        # About Property
+        ('About_WordCount', 'About Property'),
+        ('About_HasDescription', 'About Property'),
+        
+        # Room Types
+        ('Rooms_Count', 'Room Types'),
+        ('Rooms_TenancyOptions', 'Room Types'),
+        ('Rooms_HasPricing', 'Room Types'),
+        ('Rooms_HasImages', 'Room Types'),
+        
+        # Amenities
+        ('Amenities_Count', 'Amenities'),
+        ('Amenities_HasCategories', 'Amenities'),
+        
+        # Bills Included
+        ('Bills_Count', 'Bills Included'),
+        
+        # Payment & Booking
+        ('Payment_HasDeposit', 'Payment'),
+        ('Payment_HasInstallments', 'Payment'),
+        ('Payment_HasGuarantor', 'Payment'),
+        
+        # Cancellation
+        ('Cancellation_HasPolicy', 'Cancellation'),
+        ('Cancellation_WordCount', 'Cancellation'),
+        
+        # FAQs
+        ('FAQs_Count', 'FAQs'),
+        
+        # Nearby Properties
+        ('Nearby_Count', 'Nearby Properties'),
+        
+        # University Links
+        ('Universities_Count', 'University Links'),
+    ]
+    
+    # Build headers: Property_ID, Property_Name, then Amber/Competitor pairs
+    headers = ['Property_ID', 'Property_Name', 'City']
+    
+    for metric, section in sections:
+        headers.append(f"{metric}_Amber")
+        headers.append(f"{metric}_Competitor")
+        headers.append(f"{metric}_Diff")  # Difference (Competitor - Amber)
+    
+    # Summary columns
+    headers.extend([
+        'Total_Amber_Score',
+        'Total_Competitor_Score',
+        'Overall_Diff',
+        'Winner',
+        'Compared_At'
+    ])
+    
+    return headers
+
+
+def setup_dev_sheet():
+    """Quick setup for development sheet only"""
+    import os
+    
+    # Ensure we're using dev sheet
+    current = os.getenv('SPREADSHEET_NAME', '')
+    if 'DEV' not in current:
+        print("⚠️  Warning: SPREADSHEET_NAME doesn't contain 'DEV'")
+        print(f"   Current: {current or '(not set)'}")
+        print("   Run: export SPREADSHEET_NAME='Property_Comparison_Data_DEV'")
+        return
+    
+    setup_all_headers()
+
 
 if __name__ == "__main__":
-    setup_all_headers()
+    import sys
+    
+    if len(sys.argv) > 1 and sys.argv[1] == '--dev':
+        setup_dev_sheet()
+    else:
+        setup_all_headers()
 
 
 
